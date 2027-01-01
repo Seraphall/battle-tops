@@ -220,10 +220,13 @@
   }
   .seg-toggle button.active { background: var(--panel-2); color: #fff; border: 1px solid var(--border); }
 
-  .triangle-note {
-    font-size: 9.5px; color: var(--muted); background: #091020; border: 1px solid var(--border);
-    border-radius: 9px; padding: 5px 8px; text-align: center;
+  .triangle-card {
+    margin-top: auto; background: #091020; border: 1px solid var(--border);
+    border-radius: 12px; padding: 8px 10px 7px; text-align: center;
+    display: flex; flex-direction: column; align-items: center; gap: 3px;
   }
+  .triangle-card svg { width: 100%; max-width: 280px; height: auto; display: block; }
+  .triangle-sub { font-size: 9.5px; color: #94a3b8; letter-spacing: 0.01em; }
 
   .launch-cta { width: 100%; padding: 12px 16px; border-radius: 12px; font-size: 13.5px; justify-content: center; margin-top: auto; }
 
@@ -247,6 +250,11 @@
 
   .meter { height: 7px; background: #060a13; border-radius: 999px; overflow: hidden; }
   .meter-fill { height: 100%; border-radius: 999px; transition: width 0.08s linear; }
+  .hud-meter-row { display: grid; grid-template-columns: 26px 1fr 34px; align-items: center; gap: 6px; margin-top: 3px; }
+  .hud-meter-lbl { font-size: 9px; font-weight: 800; letter-spacing: 0.05em; color: #94a3b8; text-transform: uppercase; line-height: 1; }
+  .hud-meter-val { font-size: 10px; font-weight: 800; color: #e2e8f0; text-align: right; font-variant-numeric: tabular-nums; line-height: 1; }
+  .hud-spin-pill { font-size: 9px; font-weight: 800; color: #94a3b8; background: rgba(15,23,42,0.85); border: 1px solid var(--border); border-radius: 999px; padding: 1px 5px; letter-spacing: 0.04em; }
+  .rival2-bar.show { flex-direction: column; align-items: stretch; gap: 2px; padding: 7px 10px; }
   .meter-sub { display: flex; justify-content: space-between; font-size: 9px; font-weight: 700; color: var(--muted); }
   .fighter-hud.rival .meter-sub { flex-direction: row-reverse; }
 
@@ -351,15 +359,19 @@
   }
 
   .cutin {
-    position: absolute; left: 0; right: 0; top: 50%;
-    transform: translateY(-50%) skewY(-3deg) scaleY(0);
-    padding: 12px 18px; display: flex; align-items: center; justify-content: center; gap: 14px;
-    z-index: 15; pointer-events: none; border-top: 2px solid #fff; border-bottom: 2px solid #fff;
-    box-shadow: 0 0 40px rgba(0,0,0,0.85); transition: transform 0.16s cubic-bezier(0.2, 0.9, 0.25, 1.2);
+    position: absolute; left: 50%; top: 10px;
+    transform: translateX(-50%) translateY(-16px) scale(0.92);
+    opacity: 0;
+    padding: 5px 14px 5px 8px; border-radius: 999px;
+    display: flex; align-items: center; justify-content: center; gap: 9px;
+    z-index: 15; pointer-events: none; border: 2.5px solid rgba(255,255,255,0.85);
+    box-shadow: 0 8px 24px rgba(0,0,0,0.65);
+    max-width: calc(100% - 20px); white-space: nowrap;
+    transition: transform 0.16s cubic-bezier(0.2, 0.9, 0.25, 1.2), opacity 0.14s ease;
   }
-  .cutin.show { transform: translateY(-50%) skewY(-3deg) scaleY(1); }
-  .cutin-title { font-size: 20px; font-weight: 900; font-style: italic; letter-spacing: 0.06em; text-transform: uppercase; text-shadow: 0 2px 10px rgba(0,0,0,0.65); }
-  .cutin-sub { font-size: 10.5px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; opacity: 0.92; }
+  .cutin.show { transform: translateX(-50%) translateY(0) scale(1); opacity: 1; }
+  .cutin-title { font-size: 14px; font-weight: 900; font-style: italic; letter-spacing: 0.05em; text-transform: uppercase; text-shadow: 0 1px 6px rgba(0,0,0,0.7); }
+  .cutin-sub { font-size: 9.5px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; opacity: 0.9; }
 
   .result-box {
     background: rgba(14, 22, 41, 0.96); border: 1px solid var(--border); border-radius: 18px;
@@ -454,12 +466,7 @@
     display: inline-block; padding: 1px 5px; font-size: 9.5px; font-weight: 700;
     border-radius: 4px; background: #0b1224; border: 1px solid var(--border); color: #cbd5e1;
   }
-  body {
-    padding-top: env(safe-area-inset-top);
-    padding-bottom: env(safe-area-inset-bottom);
-    padding-left: env(safe-area-inset-left);
-    padding-right: env(safe-area-inset-right);
-  }
+
   .update-banner {
     position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%);
     display: none; align-items: center; gap: 10px; z-index: 120;
@@ -512,13 +519,6 @@
           <div id="playerCrestBadge" class="crest-badge"></div>
           <div id="playerStats" class="stat-list"></div>
 
-          <div class="triangle-note">
-            <strong style="color:var(--red);">Striker</strong> &gt;
-            <strong style="color:var(--emerald);">Tempest</strong> &gt;
-            <strong style="color:var(--cyan);">Sentinel</strong> &gt;
-            <strong style="color:var(--red);">Striker</strong>
-            <br><span style="color:#cbd5e1;">Opposite CW/CCW spins equalize RPM on clash</span>
-          </div>
           <div class="card-title" style="margin-top:2px;">Launch Style</div>
           <div class="seg-toggle">
             <button id="launchFlat" class="active" type="button">Flat</button>
@@ -553,7 +553,7 @@
             <button id="tabDriver" type="button">Drivers</button>
           </div>
           <div id="slotCrest" class="slot-section">
-            <div class="slot-label"><span>1. Crest / Avatar (Skill &amp; Type)</span></div>
+            <div class="slot-label"><span>1. Crest / Avatar (Skill &amp; Type)</span><button id="openSpecialPreviewBtn" class="btn" type="button" style="padding:3px 9px;font-size:10px;">👁 Preview Specials</button></div>
             <div id="crestGrid" class="part-grid"></div>
           </div>
           <div id="slotRing" class="slot-section" style="display:none;">
@@ -563,6 +563,40 @@
           <div id="slotDriver" class="slot-section" style="display:none;">
             <div class="slot-label"><span>3. Driver Tip (Orbit &amp; Strike Tempo)</span></div>
             <div id="driverGrid" class="part-grid"></div>
+          </div>
+          <div class="triangle-card" aria-label="Playstyle triangle: Aggro bursts Endurance, Endurance outlasts Tank, Tank rebukes Aggro">
+            <svg viewBox="0 0 280 116" role="img" aria-label="Aggro, Endurance, and Tank triangle">
+              <defs>
+                <marker id="arrRed" viewBox="0 0 8 8" refX="6" refY="4" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M1,1 L7,4 L1,7 Z" fill="#fb7185"/>
+                </marker>
+                <marker id="arrEm" viewBox="0 0 8 8" refX="6" refY="4" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M1,1 L7,4 L1,7 Z" fill="#34d399"/>
+                </marker>
+                <marker id="arrCy" viewBox="0 0 8 8" refX="6" refY="4" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M1,1 L7,4 L1,7 Z" fill="#38bdf8"/>
+                </marker>
+              </defs>
+              <!-- Aggro -> Endurance -->
+              <line x1="168" y1="30" x2="210" y2="75" stroke="#fb7185" stroke-width="2" marker-end="url(#arrRed)" stroke-linecap="round"/>
+              <text x="201" y="48" fill="#fda4af" font-size="9.5" font-weight="800" text-anchor="start" font-family="system-ui,sans-serif">bursts</text>
+              <!-- Endurance -> Tank -->
+              <line x1="181" y1="92" x2="99" y2="92" stroke="#34d399" stroke-width="2" marker-end="url(#arrEm)" stroke-linecap="round"/>
+              <text x="140" y="107" fill="#6ee7b7" font-size="9.5" font-weight="800" text-anchor="middle" font-family="system-ui,sans-serif">outlasts</text>
+              <!-- Tank -> Aggro -->
+              <line x1="68" y1="76" x2="112" y2="30" stroke="#38bdf8" stroke-width="2" marker-end="url(#arrCy)" stroke-linecap="round"/>
+              <text x="79" y="48" fill="#7dd3fc" font-size="9.5" font-weight="800" text-anchor="end" font-family="system-ui,sans-serif">rebukes</text>
+              <!-- Top node: Aggro -->
+              <rect id="triAggroRect" x="102" y="6" width="76" height="24" rx="12" fill="rgba(251,113,133,0.14)" stroke="#fb7185" stroke-width="1.6"/>
+              <text x="140" y="21.5" fill="#ffe4e6" font-size="11" font-weight="800" text-anchor="middle" font-family="system-ui,sans-serif">Aggro</text>
+              <!-- Bottom-right node: Endurance -->
+              <rect id="triEnduRect" x="186" y="79" width="84" height="24" rx="12" fill="rgba(52,211,153,0.14)" stroke="#34d399" stroke-width="1.6"/>
+              <text x="228" y="94.5" fill="#d1fae5" font-size="11" font-weight="800" text-anchor="middle" font-family="system-ui,sans-serif">Endurance</text>
+              <!-- Bottom-left node: Tank -->
+              <rect id="triTankRect" x="12" y="79" width="76" height="24" rx="12" fill="rgba(56,189,248,0.14)" stroke="#38bdf8" stroke-width="1.6"/>
+              <text x="50" y="94.5" fill="#e0f2fe" font-size="11" font-weight="800" text-anchor="middle" font-family="system-ui,sans-serif">Tank</text>
+            </svg>
+            <div class="triangle-sub">Driven by final stats, Rings, Drivers &amp; Launch Style</div>
           </div>
         </div>
 
@@ -617,11 +651,18 @@
           <div class="fighter-hud player">
             <div class="fighter-head">
               <span id="hudPName" style="color:var(--cyan);">Kira · Aegis</span>
-              <div id="hudPPips" class="pips"></div>
+              <div style="display:flex;align-items:center;gap:5px;"><span id="hudPSpin" class="hud-spin-pill">CW</span><div id="hudPPips" class="pips"></div></div>
             </div>
-            <div class="meter"><div id="hudPRpm" class="meter-fill" style="background:linear-gradient(90deg,#0284c7,#38bdf8);width:100%;"></div></div>
-            <div class="meter-sub"><span>RPM <b id="hudPRpmTxt">100%</b> · <b id="hudPSpin">CW</b></span><span>HP <b id="hudPHpTxt">150</b></span></div>
-            <div class="meter" style="height:5px;"><div id="hudPHp" class="meter-fill" style="background:linear-gradient(90deg,#10b981,#34d399);width:100%;"></div></div>
+            <div class="hud-meter-row">
+              <span class="hud-meter-lbl">HP</span>
+              <div class="meter" style="height:7px;"><div id="hudPHp" class="meter-fill" style="background:linear-gradient(90deg,#10b981,#34d399);width:100%;"></div></div>
+              <span id="hudPHpTxt" class="hud-meter-val">150</span>
+            </div>
+            <div class="hud-meter-row">
+              <span class="hud-meter-lbl">RPM</span>
+              <div class="meter" style="height:6px;"><div id="hudPRpm" class="meter-fill" style="background:linear-gradient(90deg,#0284c7,#38bdf8);width:100%;"></div></div>
+              <span id="hudPRpmTxt" class="hud-meter-val">100%</span>
+            </div>
           </div>
 
           <div class="center-clock">
@@ -633,18 +674,36 @@
           <div class="fighter-hud rival">
             <div class="fighter-head">
               <span id="hudRName" style="color:var(--red);">Ren · Ember</span>
-              <div id="hudRPips" class="pips"></div>
+              <div style="display:flex;align-items:center;gap:5px;"><span id="hudRSpin" class="hud-spin-pill">CW</span><div id="hudRPips" class="pips"></div></div>
             </div>
-            <div class="meter"><div id="hudRRpm" class="meter-fill" style="background:linear-gradient(90deg,#e11d48,#fb7185);width:100%;"></div></div>
-            <div class="meter-sub"><span>RPM <b id="hudRRpmTxt">100%</b> · <b id="hudRSpin">CW</b></span><span>HP <b id="hudRHpTxt">150</b></span></div>
-            <div class="meter" style="height:5px;"><div id="hudRHp" class="meter-fill" style="background:linear-gradient(90deg,#f59e0b,#fbbf24);width:100%;"></div></div>
+            <div class="hud-meter-row">
+              <span class="hud-meter-lbl">HP</span>
+              <div class="meter" style="height:7px;"><div id="hudRHp" class="meter-fill" style="background:linear-gradient(90deg,#e11d48,#fb7185);width:100%;"></div></div>
+              <span id="hudRHpTxt" class="hud-meter-val">150</span>
+            </div>
+            <div class="hud-meter-row">
+              <span class="hud-meter-lbl">RPM</span>
+              <div class="meter" style="height:6px;"><div id="hudRRpm" class="meter-fill" style="background:linear-gradient(90deg,#ea580c,#fb923c);width:100%;"></div></div>
+              <span id="hudRRpmTxt" class="hud-meter-val">100%</span>
+            </div>
           </div>
         </div>
 
-        <div id="rival2Bar" class="rival2-bar">
-          <span id="hudR2Name" style="color:var(--violet);white-space:nowrap;">Bram · Rook</span>
-          <div class="meter" style="flex:1;"><div id="hudR2Hp" class="meter-fill" style="background:linear-gradient(90deg,#7c3aed,#c084fc);width:100%;"></div></div>
-          <span id="hudR2Txt" style="font-variant-numeric:tabular-nums;color:#cbd5e1;white-space:nowrap;">150 HP · 100%</span>
+        <div id="rival2Bar" class="rival2-bar fighter-hud">
+          <div class="fighter-head">
+            <span id="hudR2Name" style="color:var(--violet);">Bram · Rook</span>
+            <div style="display:flex;align-items:center;gap:5px;"><span id="hudR2Spin" class="hud-spin-pill">CW</span><span id="hudR2Out" style="font-size:9px;font-weight:800;color:#64748b;"></span></div>
+          </div>
+          <div class="hud-meter-row">
+            <span class="hud-meter-lbl">HP</span>
+            <div class="meter" style="height:7px;"><div id="hudR2Hp" class="meter-fill" style="background:linear-gradient(90deg,#e11d48,#fb7185);width:100%;"></div></div>
+            <span id="hudR2HpTxt" class="hud-meter-val">150</span>
+          </div>
+          <div class="hud-meter-row">
+            <span class="hud-meter-lbl">RPM</span>
+            <div class="meter" style="height:6px;"><div id="hudR2Rpm" class="meter-fill" style="background:linear-gradient(90deg,#ea580c,#fb923c);width:100%;"></div></div>
+            <span id="hudR2RpmTxt" class="hud-meter-val">100%</span>
+          </div>
         </div>
 
         <div class="arena-box" id="arenaBox">
@@ -800,10 +859,36 @@
     <div class="modal-card" style="width:min(700px,96vw);">
       <div class="modal-head">
         <h2>🏆 8-Top Tournament Bracket</h2>
-        <button id="bracketCloseBtn" class="btn" type="button" style="padding:4px 9px;font-size:11px;">✕</button>
       </div>
       <div id="bracketSubtitle" style="font-size:11px;color:var(--muted);">Watch any finished or upcoming AI match live right from the bracket.</div>
       <div id="bracketGrid" class="bracket-grid"></div>
+      <div class="p2p-row" style="justify-content:space-between;margin-top:6px;">
+        <button id="bracketGarageBtn" class="btn" type="button" style="padding:7px 12px;font-size:11px;">← Return to Garage</button>
+        <button id="bracketNewCupBtn" class="btn btn-primary" type="button" style="display:none;padding:7px 13px;font-size:11px;">New Tournament</button>
+      </div>
+    </div>
+  </div>
+  <div id="specialPreviewModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="Crest Special Preview">
+    <div class="modal-card" style="width:min(520px,95vw);gap:10px;">
+      <div class="modal-head">
+        <h2>✨ Crest Special Showcase</h2>
+        <button id="spCloseBtn" class="btn" type="button" style="padding:4px 9px;font-size:11px;">✕</button>
+      </div>
+      <div id="spChips" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;"></div>
+      <div style="display:flex;justify-content:center;background:#050912;border:1px solid var(--border);border-radius:12px;padding:6px;">
+        <canvas id="spCanvas" width="380" height="300" style="width:100%;max-width:380px;height:auto;display:block;border-radius:8px;"></canvas>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+        <div>
+          <div id="spTitle" style="font-size:13px;font-weight:900;"></div>
+          <div id="spDesc" style="font-size:11px;color:var(--muted);"></div>
+        </div>
+        <div style="display:flex;gap:6px;">
+          <button id="spPrevBtn" class="btn" type="button" style="padding:6px 10px;font-size:11px;">← Prev</button>
+          <button id="spFireBtn" class="btn btn-primary" type="button" style="padding:6px 11px;font-size:11px;">⚡ Trigger</button>
+          <button id="spNextBtn" class="btn" type="button" style="padding:6px 10px;font-size:11px;">Next →</button>
+        </div>
+      </div>
     </div>
   </div>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
@@ -816,16 +901,16 @@
   const CRESTS = [
     { id: 'ember', name: 'Ember Fang', short: 'Ember', character: 'Ren', type: 'Striker', color: '#fb7185', accent: '#ffe4e6', skillName: 'Inferno Trail', skillDesc: 'Dash leaving burning magma pools', mods: { atk: 92, def: 62, stm: 64, wgt: 74 }, icon: 'flame', strikeCd: 2.0 },
     { id: 'aegis', name: 'Aegis Valkyrie', short: 'Aegis', character: 'Kira', type: 'Sentinel', color: '#38bdf8', accent: '#e0f2fe', skillName: 'Aegis Bulwark', skillDesc: '3 orbiting shields block & reflect clashes', mods: { atk: 60, def: 84, stm: 72, wgt: 76 }, icon: 'shield', strikeCd: 2.85 },
-    { id: 'gale', name: 'Gale Lotus', short: 'Gale', character: 'Mina', type: 'Tempest', color: '#34d399', accent: '#d1fae5', skillName: 'Petal Tempest', skillDesc: 'Fires 5 spiraling razor petals', mods: { atk: 70, def: 70, stm: 90, wgt: 62 }, icon: 'spiral', strikeCd: 2.45 },
+    { id: 'gale', name: 'Gale Lotus', short: 'Gale', character: 'Mina', type: 'Tempest', color: '#34d399', accent: '#d1fae5', skillName: 'Petal Tempest', skillDesc: 'Fires 10 spiraling razor petals', mods: { atk: 70, def: 70, stm: 90, wgt: 62 }, icon: 'spiral', strikeCd: 2.45 },
     { id: 'volt', name: 'Volt Jackal', short: 'Volt', character: 'Taro', type: 'Striker', color: '#facc15', accent: '#fef9c3', skillName: 'Tesla Arc', skillDesc: 'Chain-lightning beam zaps & interrupts', mods: { atk: 86, def: 66, stm: 70, wgt: 70 }, icon: 'bolt', strikeCd: 1.9 },
     { id: 'rook', name: 'Obsidian Rook', short: 'Rook', character: 'Bram', type: 'Sentinel', color: '#a78bfa', accent: '#ede9fe', skillName: 'Fortress Slam', skillDesc: 'Raises 4 bumper pillars around Rook', mods: { atk: 60, def: 84, stm: 62, wgt: 86 }, icon: 'rook', strikeCd: 2.95 },
     { id: 'solaris', name: 'Solaris Crane', short: 'Solaris', character: 'Yuki', type: 'Tempest', color: '#fb923c', accent: '#ffedd5', skillName: 'Solar Mirage', skillDesc: 'Spawns decoy top that bursts on exit', mods: { atk: 74, def: 68, stm: 86, wgt: 64 }, icon: 'sun', strikeCd: 2.3 },
-    { id: 'viper', name: 'Venom Hydra', short: 'Venom', character: 'Nyx', type: 'Striker', color: '#4ade80', accent: '#dcfce7', skillName: 'Venom Surge', skillDesc: 'Lunges & leaves burning acid pools', mods: { atk: 88, def: 60, stm: 76, wgt: 68 }, icon: 'flame', strikeCd: 2.05 },
-    { id: 'frost', name: 'Glacier Fang', short: 'Glacier', character: 'Cryo', type: 'Sentinel', color: '#67e8f9', accent: '#ecfeff', skillName: 'Glacial Spire', skillDesc: 'Raises 3 ice pillars & chills foe RPM', mods: { atk: 62, def: 82, stm: 72, wgt: 76 }, icon: 'shield', strikeCd: 2.75 },
+    { id: 'viper', name: 'Venom Hydra', short: 'Venom', character: 'Nyx', type: 'Striker', color: '#4ade80', accent: '#dcfce7', skillName: 'Corrosive Fang', skillDesc: 'Poisons rival for DoT HP & RPM drain', mods: { atk: 88, def: 60, stm: 76, wgt: 68 }, icon: 'flame', strikeCd: 2.05 },
+    { id: 'frost', name: 'Glacier Fang', short: 'Glacier', character: 'Cryo', type: 'Sentinel', color: '#67e8f9', accent: '#ecfeff', skillName: 'Cryo Field', skillDesc: 'Freezes a wide zone that chills & slows', mods: { atk: 62, def: 82, stm: 72, wgt: 76 }, icon: 'shield', strikeCd: 2.75 },
     { id: 'chrono', name: 'Chrono Moth', short: 'Chrono', character: 'Kai', type: 'Tempest', color: '#c084fc', accent: '#f3e8ff', skillName: 'Time Warp', skillDesc: 'Restores +20% RPM & slows rival', mods: { atk: 68, def: 72, stm: 88, wgt: 64 }, icon: 'spiral', strikeCd: 2.35 },
-    { id: 'drake', name: 'Crimson Drake', short: 'Drake', character: 'Zane', type: 'Striker', color: '#ef4444', accent: '#fee2e2', skillName: 'Crimson Fang', skillDesc: 'Blazing dash + heavy magma burst', mods: { atk: 94, def: 58, stm: 64, wgt: 76 }, icon: 'bolt', strikeCd: 1.95 },
+    { id: 'drake', name: 'Crimson Drake', short: 'Drake', character: 'Zane', type: 'Striker', color: '#ef4444', accent: '#fee2e2', skillName: 'Meteor Dive', skillDesc: 'Comet slam that erupts on impact', mods: { atk: 94, def: 58, stm: 64, wgt: 76 }, icon: 'bolt', strikeCd: 1.95 },
     { id: 'titan', name: 'Iron Titan', short: 'Titan', character: 'Gorn', type: 'Sentinel', color: '#94a3b8', accent: '#f1f5f9', skillName: 'Iron Meteor', skillDesc: 'Anchors & blasts shockwave knockback', mods: { atk: 68, def: 80, stm: 56, wgt: 88 }, icon: 'rook', strikeCd: 2.9 },
-    { id: 'prism', name: 'Prism Lynx', short: 'Prism', character: 'Lyra', type: 'Tempest', color: '#f472b6', accent: '#fce7f3', skillName: 'Prism Volley', skillDesc: 'Fires 6 fast crystal shards outward', mods: { atk: 76, def: 64, stm: 84, wgt: 68 }, icon: 'sun', strikeCd: 2.2 }
+    { id: 'prism', name: 'Prism Lynx', short: 'Prism', character: 'Lyra', type: 'Tempest', color: '#f472b6', accent: '#fce7f3', skillName: 'Ricochet Beam', skillDesc: 'Fires 4 shards that bounce off walls', mods: { atk: 76, def: 64, stm: 84, wgt: 68 }, icon: 'sun', strikeCd: 2.2 }
   ];
 
   const RINGS = [
@@ -918,6 +1003,15 @@
       spin: build.spin || 'CW',
       strikeCd: Math.max(1.15, c.strikeCd * d.strikeMult)
     };
+  }
+
+  function getBuildLean(stats) {
+    const aggro = stats.atk * 1.05;
+    const tank = stats.def * 0.72 + stats.wgt * 0.42;
+    const endu = stats.stm * 1.08;
+    if (aggro >= tank && aggro >= endu) return 'Striker';
+    if (tank >= aggro && tank >= endu) return 'Sentinel';
+    return 'Tempest';
   }
 
   function avatarSVG(crest, size = 34) {
@@ -1140,6 +1234,7 @@
     timer: 45, hitstop: 0, shake: 0, cutinTimer: 0,
     launchPos: 10, launchDir: 1,
     autoStrike: true, autoSkill: false, watchMode: false, launchAim: 0, koQueue: null, koTimer: 0, fragments: [], bracket: null, spectateMatch: null, watchLaunchTimer: 0,
+    recFrames: null, recAccum: 0, recElapsed: 0, recFx: [], playback: null,
     particles: [], rings: [], floaters: [], hazards: [], projectiles: [], pillars: [], decoys: [],
     trails: {},
     clashCooldowns: {},
@@ -2012,14 +2107,16 @@ const QRGen = (() => {
           SFX.skill(crest.id);
           const cutin = $('cutinBanner');
           cutin.style.background = `linear-gradient(90deg, #060a13ee, ${crest.color}dd, #060a13ee)`;
+    cutin.style.borderColor = actor.isPlayer ? '#22c55e' : '#ef4444';
+    cutin.style.boxShadow = actor.isPlayer ? '0 8px 24px rgba(0,0,0,0.65), 0 0 12px rgba(34,197,94,0.55)' : '0 8px 24px rgba(0,0,0,0.65), 0 0 12px rgba(239,68,68,0.55)';
           $('cutinAvatar').innerHTML = avatarSVG(crest, 34);
           $('cutinAvatar').style.background = '#0f172a'; $('cutinAvatar').style.borderColor = '#fff';
           $('cutinTitle').textContent = crest.skillName.toUpperCase();
           $('cutinSub').textContent = `${crest.character} · ${crest.name}`;
           cutin.classList.add('show');
-          state.cutinTimer = 0.88;
+          state.cutinTimer = 0.85;
           state.shake = Math.max(state.shake, 10);
-          const labels = { aegis: ['3× BULWARK!', '#7dd3fc', 110], ember: ['INFERNO!', '#fb7185', 95], gale: ['PETAL VOLLEY!', '#6ee7b7', 120], volt: ['TESLA ARC!', '#fef08a', 115], rook: ['FORTRESS!', '#c4b5fd', 130], solaris: ['SOLAR MIRAGE!', '#fed7aa', 120], frost: ['GLACIAL SPIRE!', '#a5f3fc', 130], viper: ['VENOM SURGE!', '#86efac', 105], chrono: ['TIME WARP!', '#e9d5ff', 135], titan: ['IRON METEOR!', '#e2e8f0', 145], prism: ['PRISM VOLLEY!', '#fbcfe8', 125], drake: ['CRIMSON FANG!', '#fca5a5', 115] };
+          const labels = { aegis: ['3× BULWARK!', '#7dd3fc', 110], ember: ['INFERNO!', '#fb7185', 95], gale: ['PETAL VOLLEY!', '#6ee7b7', 120], volt: ['TESLA ARC!', '#fef08a', 115], rook: ['FORTRESS!', '#c4b5fd', 130], solaris: ['SOLAR MIRAGE!', '#fed7aa', 120], frost: ['CRYO FIELD!', '#a5f3fc', 110], viper: ['POISONED!', '#86efac', 92], chrono: ['TIME WARP!', '#e9d5ff', 135], titan: ['IRON METEOR!', '#e2e8f0', 145], prism: ['RICOCHET!', '#fbcfe8', 120], drake: ['METEOR DIVE!', '#fca5a5', 110] };
           const info = labels[crest.id] || [crest.skillName.toUpperCase(), crest.color, 110];
           spawnRing(actor.x, actor.y, crest.color, info[2]);
           spawnFloater(actor.x, actor.y - 28, info[0], info[1], 13.5);
@@ -2073,8 +2170,18 @@ const QRGen = (() => {
   function renderGarage(skipNet = false) {
     const ps = computeStats(state.playerBuild);
     const rs = computeStats(state.rivalBuild);
-    $('playerBuildType').textContent = ps.crest.type;
-    $('playerBuildType').style.color = ps.crest.color;
+    const pLeanTop = getBuildLean(ps);
+    const leanMeta = { Striker: ['Aggro lean', '#fb7185', 'rgba(251,113,133,0.38)'], Sentinel: ['Tank lean', '#38bdf8', 'rgba(56,189,248,0.38)'], Tempest: ['Endurance lean', '#34d399', 'rgba(52,211,153,0.38)'] };
+    $('playerBuildType').textContent = pLeanTop === ps.crest.type ? leanMeta[pLeanTop][0] : `${leanMeta[pLeanTop][0]} (${ps.crest.type})`;
+    $('playerBuildType').style.color = leanMeta[pLeanTop][1];
+    if ($('triAggroRect')) {
+      $('triAggroRect').setAttribute('fill', pLeanTop === 'Striker' ? 'rgba(251,113,133,0.38)' : 'rgba(251,113,133,0.12)');
+      $('triAggroRect').setAttribute('stroke-width', pLeanTop === 'Striker' ? '2.8' : '1.4');
+      $('triEnduRect').setAttribute('fill', pLeanTop === 'Tempest' ? 'rgba(52,211,153,0.38)' : 'rgba(52,211,153,0.12)');
+      $('triEnduRect').setAttribute('stroke-width', pLeanTop === 'Tempest' ? '2.8' : '1.4');
+      $('triTankRect').setAttribute('fill', pLeanTop === 'Sentinel' ? 'rgba(56,189,248,0.38)' : 'rgba(56,189,248,0.12)');
+      $('triTankRect').setAttribute('stroke-width', pLeanTop === 'Sentinel' ? '2.8' : '1.4');
+    }
     $('playerPowerPill').textContent = `PWR ${ps.power}`;
     if (!skipNet && P2P.connected) P2P.sendBuild();
     $('spinToggleBtn').textContent = state.playerBuild.spin === 'CW' ? '↻ CW Spin' : '↺ CCW Spin';
@@ -2086,12 +2193,15 @@ const QRGen = (() => {
 
     const mb = $('matchupBanner');
     mb.className = 'matchup-banner';
-    if (TYPE_BEATS[ps.crest.type] === rs.crest.type) {
-      mb.classList.add('adv'); mb.textContent = `▲ ${ps.crest.type} beats ${rs.crest.type} (+18% DMG)`;
-    } else if (TYPE_BEATS[rs.crest.type] === ps.crest.type) {
-      mb.classList.add('dis'); mb.textContent = `▼ ${rs.crest.type} counters ${ps.crest.type}`;
+    const pLean = getBuildLean(ps), rLean = getBuildLean(rs);
+    const leanLabels = { Striker: 'Aggro', Sentinel: 'Tank', Tempest: 'Endurance' };
+    const edgeNotes = { Striker: 'bursts', Tempest: 'outlasts', Sentinel: 'rebukes' };
+    if (TYPE_BEATS[pLean] === rLean) {
+      mb.classList.add('adv'); mb.textContent = `▲ Your ${leanLabels[pLean]} lean ${edgeNotes[pLean]} ${leanLabels[rLean]}`;
+    } else if (TYPE_BEATS[rLean] === pLean) {
+      mb.classList.add('dis'); mb.textContent = `▼ ${leanLabels[rLean]} lean ${edgeNotes[rLean]} your ${leanLabels[pLean]}`;
     } else {
-      mb.classList.add('neu'); mb.textContent = `◆ Even (${ps.crest.type} vs ${rs.crest.type})`;
+      mb.classList.add('neu'); mb.textContent = `◆ Even (${leanLabels[pLean]} vs ${leanLabels[rLean]})`;
     }
 
     $('crestGrid').innerHTML = CRESTS.map(c => `
@@ -2181,6 +2291,7 @@ const QRGen = (() => {
         }
       }
     }
+    if (target === 'garage') { state.playback = null; state.recFrames = null; state.recFx = []; }
     state.view = target;
     $('garageView').classList.toggle('active', target === 'garage');
     $('battleView').classList.toggle('active', target === 'battle');
@@ -2219,7 +2330,7 @@ const QRGen = (() => {
       skill: isPlayer ? LAUNCH_STYLES[state.launchStyle].skillStart : 20,
       angle: 0,
       strikeCd: 1.0 + Math.random() * 0.8,
-      telegraphTimer: 0, dashTimer: 0, shieldTimer: 0, vortexTimer: 0, stunTimer: 0, anchorTimer: 0, plates: 0, plateTimer: 0, plateAngle: 0, magmaTimer: 0, magmaTick: 0, teslaTimer: 0, teslaTick: 0,
+      telegraphTimer: 0, dashTimer: 0, shieldTimer: 0, vortexTimer: 0, stunTimer: 0, anchorTimer: 0, plates: 0, plateTimer: 0, plateAngle: 0, magmaTimer: 0, magmaTick: 0, teslaTimer: 0, teslaTick: 0, poisonTimer: 0, poisonTick: 0, drakeSlamTimer: 0,
       braceTimer: 0, braceCd: 0,
       out: false, koType: null, koLife: 0, koScale: 1, koAlpha: 1
     };
@@ -2239,6 +2350,12 @@ const QRGen = (() => {
     if (state.format === 'cup') {
       initCupBracket();
       state.rivalBuild = state.bracket.qf[0].b;
+      state.phase = 'idle';
+      setLaunchDockVisible(false);
+      $('resultOverlay').classList.remove('active');
+      $('pauseOverlay').classList.remove('active');
+      openBracketModal();
+      return;
     }
     if (state.format === 'relay') {
       state.pTeam = buildPlayerTeam();
@@ -2262,17 +2379,19 @@ const QRGen = (() => {
     state.launchPos = 10; state.launchDir = 1;
 
     if (state.format === 'cup') {
-      state.arenaKey = randomArena(state.arenaKey);
+      const bm = state.bracket ? (state.cupStage === 1 ? state.bracket.qf[0] : (state.cupStage === 2 ? state.bracket.sf[0] : state.bracket.fin)) : null;
+      state.arenaKey = bm && bm.arena ? bm.arena : randomArena(state.arenaKey);
     }
     if (state.format === 'relay') {
       state.playerBuild = { ...state.pTeam[state.pIdx] };
       state.rivalBuild = { ...state.rTeam[state.rIdx] };
     }
     if (state.format === 'ffa') {
+      const ffaR1 = randomBuild();
       state.rival2Build = randomBuild();
       state.fighters = [
         createFighter('p', state.playerBuild, 0, 108, true),
-        createFighter('r1', state.rivalBuild, -98, -68, false),
+        createFighter('r1', ffaR1, -98, -68, false),
         createFighter('r2', state.rival2Build, 98, -68, false)
       ];
     } else if (state.format === 'p2p' && P2P.role === 'guest') {
@@ -2281,9 +2400,10 @@ const QRGen = (() => {
         createFighter('r1', state.playerBuild, 92, 0, true)
       ];
     } else {
+      const oppBuild = state.format === 'survival' ? randomBuild() : state.rivalBuild;
       state.fighters = [
         createFighter('p', state.playerBuild, -92, 0, true),
-        createFighter('r1', state.rivalBuild, 92, 0, false)
+        createFighter('r1', oppBuild, 92, 0, false)
       ];
       if (state.format === 'survival' && state.survivalStage > 1) {
         const extra = (state.survivalStage - 1) * 18;
@@ -2317,21 +2437,32 @@ const QRGen = (() => {
   function initCupBracket() {
     const seeds = [{ ...state.playerBuild }, ...Array.from({ length: 7 }, () => randomBuild())];
     const mk = (a, b, youIn = false) => ({ a, b, winner: null, arena: randomArena(), youIn });
-    const qf = [
-      mk(seeds[0], seeds[1], true),
-      mk(seeds[2], seeds[3], false),
-      mk(seeds[4], seeds[5], false),
-      mk(seeds[6], seeds[7], false)
-    ];
-    // Pre-simulate other QF matches so bracket populates dynamically (all still rewatchable!)
-    [1, 2, 3].forEach(i => { qf[i].winner = Math.random() < 0.5 ? 'a' : 'b'; });
-    const sf = [
-      mk(null, qf[1].winner === 'a' ? qf[1].a : qf[1].b, false),
-      mk(qf[2].winner === 'a' ? qf[2].a : qf[2].b, qf[3].winner === 'a' ? qf[3].a : qf[3].b, false)
-    ];
-    sf[1].winner = Math.random() < 0.5 ? 'a' : 'b';
-    const fin = mk(null, sf[1].winner === 'a' ? sf[1].a : sf[1].b, false);
-    state.bracket = { qf, sf, fin };
+    state.bracket = {
+      qf: [
+        mk(seeds[0], seeds[1], true),
+        mk(seeds[2], seeds[3], false),
+        mk(seeds[4], seeds[5], false),
+        mk(seeds[6], seeds[7], false)
+      ],
+      sf: [mk(null, null, false), mk(null, null, false)],
+      fin: mk(null, null, false),
+      eliminated: false,
+      complete: false
+    };
+  }
+
+  function advanceCupBracketOthers(roundStage) {
+    const b = state.bracket;
+    if (!b) return;
+    if (roundStage === 1) {
+      [1, 2, 3].forEach(i => { if (!b.qf[i].winner) b.qf[i].winner = Math.random() < 0.5 ? 'a' : 'b'; });
+      b.sf[0].b = b.qf[1].winner === 'a' ? b.qf[1].a : b.qf[1].b;
+      b.sf[1].a = b.qf[2].winner === 'a' ? b.qf[2].a : b.qf[2].b;
+      b.sf[1].b = b.qf[3].winner === 'a' ? b.qf[3].a : b.qf[3].b;
+    } else if (roundStage === 2) {
+      if (!b.sf[1].winner && b.sf[1].a && b.sf[1].b) b.sf[1].winner = Math.random() < 0.5 ? 'a' : 'b';
+      if (b.sf[1].winner) b.fin.b = b.sf[1].winner === 'a' ? b.sf[1].a : b.sf[1].b;
+    }
   }
 
   function buildShortLabel(b) {
@@ -2340,13 +2471,26 @@ const QRGen = (() => {
     return `${c.character} · ${c.short}`;
   }
 
+  function playBracketMatch(stage, idx) {
+    const b = state.bracket;
+    const m = stage === 'qf' ? b.qf[idx] : (stage === 'sf' ? b.sf[idx] : b.fin);
+    if (!m || !m.a || !m.b || m.winner) return;
+    state.spectateMatch = null;
+    state.cupStage = stage === 'qf' ? 1 : (stage === 'sf' ? 2 : 3);
+    state.arenaKey = m.arena;
+    state.rivalBuild = m.b;
+    $('bracketModal').classList.remove('active');
+    prepareRound();
+  }
+
   function watchBracketMatch(stage, idx) {
-    const m = stage === 'qf' ? state.bracket.qf[idx] : (stage === 'sf' ? state.bracket.sf[idx] : state.bracket.fin);
+    const b = state.bracket;
+    const m = stage === 'qf' ? b.qf[idx] : (stage === 'sf' ? b.sf[idx] : b.fin);
     if (!m || !m.a || !m.b) { showToast('Match not decided yet'); return; }
-    state.spectateMatch = { stage, idx, a: m.a, b: m.b, arena: m.arena };
+    // Only allow watching already-completed matches, or remaining matches once player is eliminated
+    if (!m.winner && !b.eliminated) { showToast('Finish your match first!'); return; }
     $('bracketModal').classList.remove('active');
     $('resultOverlay').classList.remove('active');
-    state.phase = 'launch';
     state.arenaKey = m.arena;
     state.fighters = [
       createFighter('p', m.a, -92, 0, true),
@@ -2355,28 +2499,74 @@ const QRGen = (() => {
     state.fighters.forEach(f => { state.trails[f.key] = []; });
     state.timer = 45; state.watchLaunchTimer = 0; state.koQueue = null; state.fragments = [];
     state.hazards = []; state.projectiles = []; state.pillars = []; state.decoys = [];
-    $('roundTag').textContent = `WATCH ${stage.toUpperCase()}`;
+    state.particles = []; state.rings = []; state.floaters = [];
     $('arenaTag').textContent = ARENAS[state.arenaKey].name;
     setLaunchDockVisible(false);
+    if (m.winner && m.replay && m.replay.length) {
+      state.spectateMatch = null;
+      state.recFrames = null; state.recFx = [];
+      state.phase = 'replay';
+      state.playback = { frames: m.replay, idx: 0, time: 0, endHold: 0 };
+      applyReplayFrame(m.replay[0]);
+      state.playback.idx = 1;
+      SFX.unlock(); SFX.startHum();
+      $('roundTag').textContent = `REPLAY ${stage.toUpperCase()}`;
+      updateHUD();
+      showToast(`Replaying ${buildShortLabel(m.a)} vs ${buildShortLabel(m.b)}`);
+      return;
+    }
+    state.playback = null;
+    state.spectateMatch = { stage, idx, a: m.a, b: m.b, arena: m.arena, liveResolve: !m.winner };
+    state.phase = 'launch';
+    $('roundTag').textContent = `${m.winner ? 'REWATCH' : 'WATCH'} ${stage.toUpperCase()}`;
     updateHUD();
-    showToast(`Watching ${buildShortLabel(m.a)} vs ${buildShortLabel(m.b)}`);
+    showToast(`${m.winner ? 'Rewatching' : 'Watching'} ${buildShortLabel(m.a)} vs ${buildShortLabel(m.b)}`);
+  }
+
+  function openBracketModal() {
+    renderBracketModal();
+    $('bracketModal').classList.add('active');
   }
 
   function renderBracketModal() {
     if (!state.bracket) initCupBracket();
     const b = state.bracket;
-    const renderMatch = (m, stage, idx, active) => {
-      const canWatch = m.a && m.b;
-      return `<div class="b-match ${active ? 'active-match' : ''}">
+    const sub = $('bracketSubtitle');
+    if (b.complete) {
+      const champ = b.fin.winner === 'a' ? b.fin.a : b.fin.b;
+      sub.textContent = `Champion: ${buildShortLabel(champ)}! Rewatch any match or return to the Garage.`;
+    } else if (b.eliminated) {
+      sub.textContent = 'You were eliminated. Watch the remaining matches or rewatch earlier ones.';
+    } else {
+      sub.textContent = 'Start your next match below. Completed matches can be rewatched anytime.';
+    }
+    $('bracketNewCupBtn').style.display = (b.complete || b.eliminated) ? 'inline-flex' : 'none';
+
+    const renderMatch = (m, stage, idx, isPlayerActive) => {
+      let actionHtml = '';
+      if (isPlayerActive && !m.winner && !b.eliminated && m.a && m.b) {
+        actionHtml = `<div class="b-actions"><button type="button" class="btn btn-primary" data-play="${stage}:${idx}">▶ Play Match</button></div>`;
+      } else if (m.winner && m.a && m.b) {
+        actionHtml = `<div class="b-actions"><button type="button" class="btn" data-watch="${stage}:${idx}">👁 Rewatch</button></div>`;
+      } else if (!m.winner && b.eliminated && m.a && m.b) {
+        actionHtml = `<div class="b-actions"><button type="button" class="btn" data-watch="${stage}:${idx}">👁 Watch</button></div>`;
+      }
+      return `<div class="b-match ${isPlayerActive && !m.winner && !b.eliminated ? 'active-match' : ''}">
         <div class="b-slot ${m.winner === 'a' ? 'win' : (m.winner === 'b' ? 'lose' : '')} ${m.youIn ? 'you' : ''}"><span>${buildShortLabel(m.a)}</span><span>${m.winner === 'a' ? 'W' : ''}</span></div>
         <div class="b-slot ${m.winner === 'b' ? 'win' : (m.winner === 'a' ? 'lose' : '')}"><span>${buildShortLabel(m.b)}</span><span>${m.winner === 'b' ? 'W' : ''}</span></div>
-        ${canWatch ? `<div class="b-actions"><button type="button" class="btn" data-watch="${stage}:${idx}">👁 ${m.winner ? 'Rewatch' : 'Watch'}</button></div>` : ''}
+        ${actionHtml}
       </div>`;
     };
     $('bracketGrid').innerHTML = `
       <div class="bracket-col"><div class="bracket-col-title">Quarterfinals</div>${b.qf.map((m, i) => renderMatch(m, 'qf', i, state.cupStage === 1 && i === 0)).join('')}</div>
       <div class="bracket-col"><div class="bracket-col-title">Semifinals</div>${b.sf.map((m, i) => renderMatch(m, 'sf', i, state.cupStage === 2 && i === 0)).join('')}</div>
       <div class="bracket-col"><div class="bracket-col-title">Final</div>${renderMatch(b.fin, 'fin', 0, state.cupStage === 3)}</div>`;
+    $('bracketGrid').querySelectorAll('[data-play]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const [st, id] = btn.dataset.play.split(':');
+        playBracketMatch(st, Number(id));
+      });
+    });
     $('bracketGrid').querySelectorAll('[data-watch]').forEach(btn => {
       btn.addEventListener('click', () => {
         const [st, id] = btn.dataset.watch.split(':');
@@ -2413,6 +2603,170 @@ const QRGen = (() => {
         SFX.unlock(); SFX.tone(540, 740, 0.06, 'sine', 0.08);
         renderRelaySquadBox(); updateHUD();
       });
+    });
+  }
+
+  function cloneObjs(arr) {
+    return (arr || []).map(o => ({ ...o }));
+  }
+
+  function recordFx(fx) {
+    if (state.recFrames) state.recFx.push(fx);
+  }
+
+  function captureReplayFrame() {
+    if (!state.recFrames) return;
+    state.recFrames.push({
+      t: Number(state.recElapsed.toFixed(3)),
+      timer: Number(state.timer.toFixed(2)),
+      fighters: state.fighters.map(f => ({
+        key: f.key,
+        x: Math.round(f.x * 10) / 10,
+        y: Math.round(f.y * 10) / 10,
+        vx: Math.round(f.vx * 10) / 10,
+        vy: Math.round(f.vy * 10) / 10,
+        rpm: Math.round(f.rpm * 10) / 10,
+        maxRpm: f.maxRpm,
+        hp: Math.round(f.hp * 10) / 10,
+        skill: Math.round(f.skill * 10) / 10,
+        angle: Math.round(f.angle * 100) / 100,
+        dashTimer: f.dashTimer,
+        stunTimer: f.stunTimer,
+        braceTimer: f.braceTimer || 0,
+        telegraphTimer: f.telegraphTimer || 0,
+        shieldTimer: f.shieldTimer || 0,
+        vortexTimer: f.vortexTimer || 0,
+        anchorTimer: f.anchorTimer || 0,
+        magmaTimer: f.magmaTimer || 0,
+        teslaTimer: f.teslaTimer || 0,
+        poisonTimer: f.poisonTimer || 0,
+        drakeSlamTimer: f.drakeSlamTimer || 0,
+        plates: f.plates || 0,
+        plateTimer: f.plateTimer || 0,
+        plateAngle: Math.round((f.plateAngle || 0) * 100) / 100,
+        out: f.out,
+        koType: f.koType,
+        koLife: f.koLife,
+        koScale: f.koScale,
+        koAlpha: f.koAlpha
+      })),
+      hazards: cloneObjs(state.hazards),
+      projectiles: cloneObjs(state.projectiles),
+      pillars: cloneObjs(state.pillars),
+      decoys: cloneObjs(state.decoys),
+      fx: state.recFx.length ? state.recFx.splice(0) : null
+    });
+  }
+
+  function applyFxCue(msg) {
+    if (msg.kind === 'clash') {
+      spawnBurst(msg.x, msg.y, msg.crit ? '#fbbf24' : '#fef08a', 9 + Math.round(msg.intensity * 8), 220 + msg.intensity * 110);
+      if (msg.critA && msg.isP && msg.dmg) spawnFloater(msg.dx, msg.dy - 24, `CRIT -${msg.dmg}`, '#fbbf24', 13.5);
+      else if (msg.isP && msg.dmg) spawnFloater(msg.dx, msg.dy - 22, `-${msg.dmg}`, '#f8fafc', 11);
+      if (msg.intensity > 0.65 || msg.crit) {
+        spawnRing(msg.x, msg.y, msg.crit ? '#fbbf24' : '#fff', 42 + msg.intensity * 24);
+        state.shake = Math.max(state.shake, 4.5 + msg.intensity * 4);
+      }
+      SFX.clash(msg.intensity, msg.crit);
+      return;
+    }
+    const actor = state.fighters.find(x => x.key === msg.key);
+    if (!actor) return;
+    const crest = actor.stats.crest;
+    if (msg.kind === 'brace') {
+      SFX.tone(320, 560, 0.08, 'sine', 0.11);
+      spawnRing(actor.x, actor.y, '#2dd4bf', 48);
+      spawnFloater(actor.x, actor.y - 24, 'BRACE!', '#5eead4', 11.5);
+    } else if (msg.kind === 'strike') {
+      SFX.strike();
+      spawnRing(actor.x, actor.y, crest.color, 46);
+      if (msg.manual) spawnFloater(actor.x, actor.y - 24, 'STRIKE!', '#fb923c', 12);
+    } else if (msg.kind === 'skill') {
+      SFX.skill(crest.id);
+      const cutin = $('cutinBanner');
+      cutin.style.background = `linear-gradient(90deg, #060a13ee, ${crest.color}dd, #060a13ee)`;
+    cutin.style.borderColor = actor.isPlayer ? '#22c55e' : '#ef4444';
+    cutin.style.boxShadow = actor.isPlayer ? '0 8px 24px rgba(0,0,0,0.65), 0 0 12px rgba(34,197,94,0.55)' : '0 8px 24px rgba(0,0,0,0.65), 0 0 12px rgba(239,68,68,0.55)';
+      $('cutinAvatar').innerHTML = avatarSVG(crest, 34);
+      $('cutinAvatar').style.background = '#0f172a'; $('cutinAvatar').style.borderColor = '#fff';
+      $('cutinTitle').textContent = crest.skillName.toUpperCase();
+      $('cutinSub').textContent = `${crest.character} · ${crest.name}`;
+      cutin.classList.add('show');
+      state.cutinTimer = 0.85;
+      state.shake = Math.max(state.shake, 10);
+      const labels = { aegis: ['3× BULWARK!', '#7dd3fc', 110], ember: ['INFERNO!', '#fb7185', 95], gale: ['PETAL VOLLEY!', '#6ee7b7', 120], volt: ['TESLA ARC!', '#fef08a', 115], rook: ['FORTRESS!', '#c4b5fd', 130], solaris: ['SOLAR MIRAGE!', '#fed7aa', 120], frost: ['CRYO FIELD!', '#a5f3fc', 110], viper: ['POISONED!', '#86efac', 92], chrono: ['TIME WARP!', '#e9d5ff', 135], titan: ['IRON METEOR!', '#e2e8f0', 145], prism: ['RICOCHET!', '#fbcfe8', 120], drake: ['METEOR DIVE!', '#fca5a5', 110] };
+      const info = labels[crest.id] || [crest.skillName.toUpperCase(), crest.color, 110];
+      spawnRing(actor.x, actor.y, crest.color, info[2]);
+      spawnFloater(actor.x, actor.y - 28, info[0], info[1], 13.5);
+    } else if (msg.kind === 'ko') {
+      if (msg.reason === 'BURST') {
+        spawnBurstFragments(actor);
+        spawnRing(actor.x, actor.y, '#fbbf24', 110);
+      }
+      spawnBurst(actor.x, actor.y, crest.color, 26, 290);
+      spawnFloater(actor.x, actor.y - 14, msg.reason + '!', '#fbbf24', 15);
+      SFX.ko();
+      state.shake = Math.max(state.shake, 11);
+    }
+  }
+
+  function applyReplayFrame(fr) {
+    if (!fr) return;
+    state.timer = fr.timer;
+    (fr.fighters || []).forEach(sf => {
+      const f = state.fighters.find(x => x.key === sf.key);
+      if (!f) return;
+      f.x = sf.x; f.y = sf.y; f.vx = sf.vx; f.vy = sf.vy;
+      f.rpm = sf.rpm; f.maxRpm = sf.maxRpm; f.hp = sf.hp; f.skill = sf.skill;
+      f.angle = sf.angle; f.dashTimer = sf.dashTimer; f.stunTimer = sf.stunTimer;
+      f.braceTimer = sf.braceTimer || 0; f.telegraphTimer = sf.telegraphTimer || 0;
+      f.shieldTimer = sf.shieldTimer || 0; f.vortexTimer = sf.vortexTimer || 0;
+      f.anchorTimer = sf.anchorTimer || 0; f.magmaTimer = sf.magmaTimer || 0;
+      f.teslaTimer = sf.teslaTimer || 0; f.poisonTimer = sf.poisonTimer || 0; f.drakeSlamTimer = sf.drakeSlamTimer || 0; f.plates = sf.plates || 0;
+      f.plateTimer = sf.plateTimer || 0; f.plateAngle = sf.plateAngle || 0;
+      f.out = sf.out; f.koType = sf.koType; f.koLife = sf.koLife;
+      f.koScale = sf.koScale; f.koAlpha = sf.koAlpha;
+      const tr = state.trails[f.key] || (state.trails[f.key] = []);
+      if (!f.out) { tr.push({ x: f.x, y: f.y, life: 0.25 }); if (tr.length > 12) tr.shift(); }
+    });
+    state.hazards = cloneObjs(fr.hazards);
+    state.projectiles = cloneObjs(fr.projectiles);
+    state.pillars = cloneObjs(fr.pillars);
+    state.decoys = cloneObjs(fr.decoys);
+    if (fr.fx) fr.fx.forEach(applyFxCue);
+  }
+
+  function applyReplayInterpolated(fA, fB, u) {
+    const lerp = (a, b) => a + (b - a) * u;
+    const lerpAngle = (a, b) => {
+      let d = (b - a) % (Math.PI * 2);
+      if (d > Math.PI) d -= Math.PI * 2;
+      if (d < -Math.PI) d += Math.PI * 2;
+      return a + d * u;
+    };
+    state.timer = lerp(fA.timer, fB.timer);
+    (fA.fighters || []).forEach(sa => {
+      const sb = (fB.fighters || []).find(x => x.key === sa.key) || sa;
+      const f = state.fighters.find(x => x.key === sa.key);
+      if (!f) return;
+      f.x = lerp(sa.x, sb.x); f.y = lerp(sa.y, sb.y);
+      f.vx = lerp(sa.vx, sb.vx); f.vy = lerp(sa.vy, sb.vy);
+      f.rpm = lerp(sa.rpm, sb.rpm); f.maxRpm = sa.maxRpm;
+      f.hp = lerp(sa.hp, sb.hp); f.skill = lerp(sa.skill, sb.skill);
+      f.angle = lerpAngle(sa.angle, sb.angle);
+      f.plateAngle = lerpAngle(sa.plateAngle || 0, sb.plateAngle || 0);
+      f.koLife = lerp(sa.koLife || 0, sb.koLife || 0);
+      f.koScale = lerp(sa.koScale ?? 1, sb.koScale ?? 1);
+      f.koAlpha = lerp(sa.koAlpha ?? 1, sb.koAlpha ?? 1);
+      f.out = sa.out; f.koType = sa.koType;
+      const tr = state.trails[f.key] || (state.trails[f.key] = []);
+      if (!f.out && (Math.hypot(f.vx, f.vy) > 60)) {
+        const last = tr[tr.length - 1];
+        if (!last || Math.hypot(f.x - last.x, f.y - last.y) > 4) {
+          tr.push({ x: f.x, y: f.y, life: 0.25 });
+          if (tr.length > 14) tr.shift();
+        }
+      }
     });
   }
 
@@ -2475,6 +2829,17 @@ const QRGen = (() => {
     });
 
     state.phase = 'fighting';
+    if (state.format === 'cup' && state.bracket && (!state.spectateMatch || state.spectateMatch.liveResolve)) {
+      state.playback = null;
+      state.recFrames = [];
+      state.recAccum = 0;
+      state.recElapsed = 0;
+      state.recFx = [];
+      captureReplayFrame();
+    } else {
+      state.recFrames = null;
+      state.recFx = [];
+    }
     setLaunchDockVisible(false);
   }
 
@@ -2502,6 +2867,7 @@ const QRGen = (() => {
     SFX.strike();
     spawnRing(actor.x, actor.y, actor.stats.crest.color, 46);
     if (manual) spawnFloater(actor.x, actor.y - 24, 'STRIKE!', '#fb923c', 12);
+    recordFx({ kind: 'strike', key: actor.key, manual });
     if (state.format === 'p2p' && P2P.role === 'host') P2P.send({ type: 'fx', kind: 'strike', key: actor.key, manual });
   }
 
@@ -2512,6 +2878,7 @@ const QRGen = (() => {
     SFX.tone(320, 560, 0.08, 'sine', 0.11);
     spawnRing(actor.x, actor.y, '#2dd4bf', 48);
     if (actor.isPlayer) spawnFloater(actor.x, actor.y - 24, 'BRACE!', '#5eead4', 11.5);
+    recordFx({ kind: 'brace', key: actor.key });
     if (state.format === 'p2p' && P2P.role === 'host') P2P.send({ type: 'fx', kind: 'brace', key: actor.key });
   }
 
@@ -2523,16 +2890,19 @@ const QRGen = (() => {
     const crest = actor.stats.crest;
     SFX.skill(crest.id);
     haptic([25, 20, 40]);
+    recordFx({ kind: 'skill', key: actor.key });
     if (state.format === 'p2p' && P2P.role === 'host') P2P.send({ type: 'fx', kind: 'skill', key: actor.key });
 
     const cutin = $('cutinBanner');
     cutin.style.background = `linear-gradient(90deg, #060a13ee, ${crest.color}dd, #060a13ee)`;
+    cutin.style.borderColor = actor.isPlayer ? '#22c55e' : '#ef4444';
+    cutin.style.boxShadow = actor.isPlayer ? '0 8px 24px rgba(0,0,0,0.65), 0 0 12px rgba(34,197,94,0.55)' : '0 8px 24px rgba(0,0,0,0.65), 0 0 12px rgba(239,68,68,0.55)';
     $('cutinAvatar').innerHTML = avatarSVG(crest, 34);
     $('cutinAvatar').style.background = '#0f172a'; $('cutinAvatar').style.borderColor = '#fff';
     $('cutinTitle').textContent = crest.skillName.toUpperCase();
     $('cutinSub').textContent = `${crest.character} · ${crest.name}`;
     cutin.classList.add('show');
-    state.cutinTimer = 0.88;
+    state.cutinTimer = 0.85;
     state.shake = Math.max(state.shake, 10);
     state.hitstop = 0.05;
 
@@ -2554,10 +2924,10 @@ const QRGen = (() => {
       spawnRing(actor.x, actor.y, '#fb923c', 95);
       spawnFloater(actor.x, actor.y - 28, 'INFERNO!', '#fb7185', 13.5);
     } else if (crest.id === 'gale') {
-      // Launches 5 spiraling emerald razor-petals outward
+      // Launches 10 spiraling emerald razor-petals outward
       const baseA = Math.atan2(dy, dx);
-      for (let i = 0; i < 5; i++) {
-        const ang = baseA + (i * Math.PI * 2) / 5;
+      for (let i = 0; i < 10; i++) {
+        const ang = baseA + (i * Math.PI * 2) / 10;
         state.projectiles.push({
           owner: actor.key,
           x: actor.x + Math.cos(ang) * (actor.radius + 10),
@@ -2605,19 +2975,17 @@ const QRGen = (() => {
       spawnRing(actor.x, actor.y, '#fb923c', 120);
       spawnFloater(actor.x, actor.y - 28, 'SOLAR MIRAGE!', '#fed7aa', 13);
     } else if (crest.id === 'frost') {
-      for (let i = 0; i < 3; i++) {
-        const pa = i * (Math.PI * 2 / 3) + Math.atan2(dy, dx);
-        state.pillars.push({ owner: actor.key, x: Math.max(-165, Math.min(165, actor.x + Math.cos(pa) * 68)), y: Math.max(-165, Math.min(165, actor.y + Math.sin(pa) * 68)), r: 15, life: 4.0, maxLife: 4.0 });
-      }
-      opp.rpm = Math.max(8, opp.rpm - 14);
-      opp.stunTimer = Math.max(opp.stunTimer, 0.35);
-      spawnRing(actor.x, actor.y, '#67e8f9', 130);
-      spawnFloater(opp.x, opp.y - 28, 'CHILLED!', '#a5f3fc', 13);
+      state.hazards.push({ type: 'frost', owner: actor.key, x: opp.x, y: opp.y, r: 96, life: 4.0, maxLife: 4.0 });
+      opp.rpm = Math.max(8, opp.rpm - 4);
+      spawnRing(opp.x, opp.y, '#67e8f9', 110);
+      spawnFloater(opp.x, opp.y - 28, 'CRYO FIELD!', '#a5f3fc', 13.5);
     } else if (crest.id === 'viper') {
-      actor.magmaTimer = 2.8; actor.magmaTick = 0; actor.dashTimer = 0.58;
-      actor.vx = (dx / dist) * 510; actor.vy = (dy / dist) * 510;
-      spawnRing(actor.x, actor.y, '#4ade80', 105);
-      spawnFloater(actor.x, actor.y - 28, 'VENOM SURGE!', '#86efac', 13);
+      actor.dashTimer = 0.35;
+      actor.vx = (dx / dist) * 470; actor.vy = (dy / dist) * 470;
+      opp.poisonTimer = 4.2; opp.poisonTick = 0.25;
+      spawnRing(opp.x, opp.y, '#4ade80', 92);
+      spawnBurst(opp.x, opp.y, '#4ade80', 14, 170);
+      spawnFloater(opp.x, opp.y - 28, 'POISONED!', '#86efac', 13.5);
     } else if (crest.id === 'chrono') {
       actor.rpm = Math.min(actor.maxRpm, actor.rpm + 20);
       opp.vx *= 0.45; opp.vy *= 0.45; opp.stunTimer = Math.max(opp.stunTimer, 0.5);
@@ -2633,17 +3001,17 @@ const QRGen = (() => {
       spawnFloater(actor.x, actor.y - 28, 'IRON METEOR!', '#e2e8f0', 13.5);
     } else if (crest.id === 'prism') {
       const baseA = Math.atan2(dy, dx);
-      for (let i = 0; i < 6; i++) {
-        const ang = baseA + (i * Math.PI * 2) / 6;
-        state.projectiles.push({ owner: actor.key, x: actor.x + Math.cos(ang) * (actor.radius + 10), y: actor.y + Math.sin(ang) * (actor.radius + 10), vx: Math.cos(ang) * 295, vy: Math.sin(ang) * 295, ang, life: 2.1, color: '#f472b6' });
+      for (let i = 0; i < 4; i++) {
+        const ang = baseA + (i - 1.5) * 0.48;
+        state.projectiles.push({ type: 'prism', bounces: 3, owner: actor.key, x: actor.x + Math.cos(ang) * (actor.radius + 10), y: actor.y + Math.sin(ang) * (actor.radius + 10), vx: Math.cos(ang) * 360, vy: Math.sin(ang) * 360, ang, life: 3.4, color: '#f472b6' });
       }
-      spawnRing(actor.x, actor.y, '#f472b6', 125);
-      spawnFloater(actor.x, actor.y - 28, 'PRISM VOLLEY!', '#fbcfe8', 13);
+      spawnRing(actor.x, actor.y, '#f472b6', 120);
+      spawnFloater(actor.x, actor.y - 28, 'RICOCHET!', '#fbcfe8', 13.5);
     } else if (crest.id === 'drake') {
-      actor.magmaTimer = 2.5; actor.magmaTick = 0; actor.dashTimer = 0.65;
-      actor.vx = (dx / dist) * 560; actor.vy = (dy / dist) * 560;
-      spawnRing(actor.x, actor.y, '#ef4444', 115);
-      spawnFloater(actor.x, actor.y - 28, 'CRIMSON FANG!', '#fca5a5', 13.5);
+      actor.dashTimer = 0.55; actor.drakeSlamTimer = 0.65;
+      actor.vx = (dx / dist) * 640; actor.vy = (dy / dist) * 640;
+      spawnRing(actor.x, actor.y, '#ef4444', 110);
+      spawnFloater(actor.x, actor.y - 28, 'METEOR DIVE!', '#fca5a5', 13.5);
     }
   }
 
@@ -2689,6 +3057,7 @@ const QRGen = (() => {
     spawnFloater(f.x, f.y - 14, reason + '!', '#fbbf24', 15);
     SFX.ko();
     haptic([50, 30, 80]);
+    recordFx({ kind: 'ko', key: f.key, reason });
     if (state.format === 'p2p' && P2P.role === 'host') P2P.send({ type: 'fx', kind: 'ko', key: f.key, reason });
     state.shake = Math.max(state.shake, 11);
 
@@ -2775,22 +3144,66 @@ const QRGen = (() => {
     $('resultNextBtn').textContent = nextLabel;
     $('resultNextBtn').classList.add('btn-primary');
     if (state.format === 'p2p' && P2P.connected) { P2P.localReady = false; P2P.remoteReady = false; }
+    if (state.recFrames) { captureReplayFrame(); }
+    const savedReplay = state.recFrames && state.recFrames.length > 1 ? state.recFrames : null;
+    state.recFrames = null;
+    state.recFx = [];
     if (state.format === 'cup' && state.bracket && !state.spectateMatch) {
-      if (state.cupStage === 1) {
-        state.bracket.qf[0].winner = winner === 'player' ? 'a' : 'b';
-        state.bracket.sf[0].a = winner === 'player' ? state.playerBuild : state.bracket.qf[0].b;
+      const b = state.bracket;
+      if (winner === 'draw') {
+        // Draw replays your match — don't advance bracket yet
+      } else if (state.cupStage === 1) {
+        b.qf[0].winner = winner === 'player' ? 'a' : 'b';
+        b.qf[0].arena = state.arenaKey;
+        if (savedReplay) b.qf[0].replay = savedReplay;
+        b.sf[0].a = winner === 'player' ? state.playerBuild : b.qf[0].b;
+        advanceCupBracketOthers(1);
+        if (winner === 'player') state.cupStage = 2; else b.eliminated = true;
       } else if (state.cupStage === 2) {
-        state.bracket.sf[0].winner = winner === 'player' ? 'a' : 'b';
-        state.bracket.fin.a = winner === 'player' ? state.playerBuild : state.bracket.sf[0].b;
+        b.sf[0].winner = winner === 'player' ? 'a' : 'b';
+        b.sf[0].arena = state.arenaKey;
+        if (savedReplay) b.sf[0].replay = savedReplay;
+        b.fin.a = winner === 'player' ? state.playerBuild : b.sf[0].b;
+        advanceCupBracketOthers(2);
+        if (winner === 'player') state.cupStage = 3; else b.eliminated = true;
       } else if (state.cupStage === 3) {
-        state.bracket.fin.winner = winner === 'player' ? 'a' : 'b';
+        b.fin.winner = winner === 'player' ? 'a' : 'b';
+        b.fin.arena = state.arenaKey;
+        if (savedReplay) b.fin.replay = savedReplay;
+        b.complete = true;
       }
     }
     if (state.spectateMatch) {
+      const sm = state.spectateMatch;
       state.spectateMatch = null;
-      $('resultBadge').textContent = 'SPECTATE';
+      if (sm.liveResolve && state.bracket) {
+        const b = state.bracket;
+        const m = sm.stage === 'qf' ? b.qf[sm.idx] : (sm.stage === 'sf' ? b.sf[sm.idx] : b.fin);
+        if (m && winner !== 'draw') {
+          m.winner = winner === 'player' ? 'a' : 'b';
+          m.arena = state.arenaKey;
+          if (savedReplay) m.replay = savedReplay;
+          if (sm.stage === 'qf') {
+            advanceCupBracketOthers(1);
+          } else if (sm.stage === 'sf') {
+            [0, 1].forEach(i => {
+              if (!b.sf[i].winner && b.sf[i].a && b.sf[i].b) b.sf[i].winner = Math.random() < 0.5 ? 'a' : 'b';
+            });
+            if (b.sf[0].winner) b.fin.a = b.sf[0].winner === 'a' ? b.sf[0].a : b.sf[0].b;
+            if (b.sf[1].winner) b.fin.b = b.sf[1].winner === 'a' ? b.sf[1].a : b.sf[1].b;
+          } else if (sm.stage === 'fin') {
+            b.complete = true;
+          }
+        }
+      }
+      $('resultBadge').textContent = 'BRACKET';
+      $('resultOverlay').classList.remove('active');
+      openBracketModal();
+      updateHUD();
+      return;
     }
     if ($('resultBracketBtn')) $('resultBracketBtn').style.display = state.format === 'cup' ? 'inline-flex' : 'none';
+    if (state.format === 'cup' && state.bracket && winner !== 'draw') { $('resultOverlay').classList.remove('active'); openBracketModal(); updateHUD(); return; }
     $('resultNextBtn').dataset.action = act;
     $('resultOverlay').classList.add('active');
     updateHUD();
@@ -2826,6 +3239,40 @@ const QRGen = (() => {
       if (state.launchPos >= 96) { state.launchPos = 96; state.launchDir = -1; }
       if (state.launchPos <= 4) { state.launchPos = 4; state.launchDir = 1; }
       $('launchCursor').style.left = `${state.launchPos}%`;
+      return;
+    }
+    if (state.phase === 'replay' && state.playback) {
+      const pb = state.playback;
+      pb.time += dt;
+      while (pb.idx < pb.frames.length && pb.frames[pb.idx].t <= pb.time) {
+        applyReplayFrame(pb.frames[pb.idx]);
+        pb.idx++;
+      }
+      if (pb.idx > 0 && pb.idx < pb.frames.length) {
+        const fA = pb.frames[pb.idx - 1];
+        const fB = pb.frames[pb.idx];
+        const span = Math.max(0.001, fB.t - fA.t);
+        const u = Math.max(0, Math.min(1, (pb.time - fA.t) / span));
+        applyReplayInterpolated(fA, fB, u);
+      }
+      for (let i = state.fragments.length - 1; i >= 0; i--) {
+        const fr = state.fragments[i];
+        fr.x += fr.vx * dt; fr.y += fr.vy * dt; fr.vx *= 0.96; fr.vy *= 0.96; fr.rot += fr.vrot * dt; fr.life -= dt;
+        if (fr.life <= 0) state.fragments.splice(i, 1);
+      }
+      const aliveR = state.fighters.filter(f => !f.out);
+      const avgRpmR = aliveR.reduce((s, f) => s + f.rpm, 0) / Math.max(1, aliveR.length);
+      SFX.updateHum(true, avgRpmR);
+      if (pb.idx >= pb.frames.length) {
+        pb.endHold += rawDt;
+        if (pb.endHold >= 0.55) {
+          state.playback = null;
+          state.phase = 'round_end';
+          SFX.updateHum(false, 0);
+          openBracketModal();
+          updateHUD();
+        }
+      }
       return;
     }
     if (state.phase !== 'fighting') return;
@@ -2975,6 +3422,37 @@ const QRGen = (() => {
       if (a.vortexTimer > 0) a.vortexTimer -= dt;
       if (a.dashTimer > 0) a.dashTimer -= dt;
       if (a.anchorTimer > 0) a.anchorTimer -= dt;
+      // Venom Hydra: poison DoT & RPM drain
+      if (a.poisonTimer > 0) {
+        a.poisonTimer -= dt; a.poisonTick -= dt;
+        a.rpm = Math.max(0, a.rpm - 3.5 * dt);
+        if (a.poisonTick <= 0) {
+          a.poisonTick = 0.48;
+          a.hp = Math.max(0, a.hp - 2.2);
+          spawnBurst(a.x, a.y, '#4ade80', 4, 85);
+          spawnFloater(a.x, a.y - 22, 'POISON -2', '#86efac', 10.5);
+          if (a.hp <= 0) { eliminate(a, 'BURST'); if (state.phase !== 'fighting') return; }
+        }
+      }
+      // Crimson Drake: comet impact shockwave slam
+      if (a.drakeSlamTimer > 0) {
+        a.drakeSlamTimer -= dt;
+        if (Math.random() < dt * 28) spawnBurst(a.x, a.y, '#ef4444', 2, 110);
+        const dtgt = nearestOpponent(a);
+        if (dtgt && Math.hypot(dtgt.x - a.x, dtgt.y - a.y) < a.radius + dtgt.radius + 14) {
+          const sdx = dtgt.x - a.x, sdy = dtgt.y - a.y, sd = Math.hypot(sdx, sdy) || 1;
+          dtgt.vx += (sdx / sd) * 360; dtgt.vy += (sdy / sd) * 360;
+          dtgt.hp = Math.max(0, dtgt.hp - 14);
+          dtgt.stunTimer = Math.max(dtgt.stunTimer, 0.35);
+          a.drakeSlamTimer = 0;
+          state.shake = Math.max(state.shake, 13);
+          spawnRing(dtgt.x, dtgt.y, '#ef4444', 120);
+          spawnBurst(dtgt.x, dtgt.y, '#fb7185', 18, 260);
+          spawnFloater(dtgt.x, dtgt.y - 28, 'METEOR -14!', '#fca5a5', 14);
+          SFX.clash(0.95, true);
+          if (dtgt.hp <= 0) { eliminate(dtgt, 'BURST'); if (state.phase !== 'fighting') return; }
+        }
+      }
       // Ember Fang: drop blazing magma trail pools
       if (a.magmaTimer > 0) {
         a.magmaTimer -= dt; a.magmaTick -= dt;
@@ -3000,8 +3478,8 @@ const QRGen = (() => {
         }
       }
 
-      // Balanced RPM drain
-      const stmFactor = 1.40 - a.stats.stm / 155;
+      // Playstyle RPM drain: high STM lasts much longer; heavy WGT taxes long rounds
+      const stmFactor = Math.max(0.55, (1.56 - a.stats.stm / 122) + (a.stats.wgt - 68) * 0.0045);
       a.rpm = Math.max(0, a.rpm - (2.15 * a.stats.driver.rpmDrain * stmFactor) * dt);
 
       // Bumpers
@@ -3052,9 +3530,16 @@ const QRGen = (() => {
       for (const f of aliveList) {
         if (f.key === hz.owner) continue;
         if (Math.hypot(f.x - hz.x, f.y - hz.y) < hz.r + f.radius * 0.7) {
-          f.hp = Math.max(0, f.hp - 11.5 * dt);
-          f.rpm = Math.max(0, f.rpm - 3.5 * dt);
-          if (Math.random() < dt * 6) spawnBurst(f.x, f.y, '#fb923c', 2, 95);
+          if (hz.type === 'frost') {
+            f.vx *= Math.pow(0.42, dt); f.vy *= Math.pow(0.42, dt);
+            f.hp = Math.max(0, f.hp - 2.5 * dt);
+            f.rpm = Math.max(0, f.rpm - 3.8 * dt);
+            if (Math.random() < dt * 5) spawnBurst(f.x, f.y, '#67e8f9', 2, 70);
+          } else {
+            f.hp = Math.max(0, f.hp - 11.5 * dt);
+            f.rpm = Math.max(0, f.rpm - 3.5 * dt);
+            if (Math.random() < dt * 6) spawnBurst(f.x, f.y, '#fb923c', 2, 95);
+          }
           if (f.hp <= 0) { eliminate(f, 'BURST'); if (state.phase !== 'fighting') return; }
         }
       }
@@ -3064,12 +3549,29 @@ const QRGen = (() => {
     for (let i = state.projectiles.length - 1; i >= 0; i--) {
       const pr = state.projectiles[i];
       pr.life -= dt;
-      // Curve gently in a lotus spiral
-      const curA = Math.atan2(pr.vy, pr.vx) + dt * 1.45;
       const spd = Math.hypot(pr.vx, pr.vy);
-      pr.vx = Math.cos(curA) * spd; pr.vy = Math.sin(curA) * spd;
-      pr.x += pr.vx * dt; pr.y += pr.vy * dt; pr.ang += dt * 14;
-      if (pr.life <= 0 || Math.hypot(pr.x, pr.y) > arena.radius) { state.projectiles.splice(i, 1); continue; }
+      if (pr.type !== 'prism') {
+        // Curve gently in a lotus spiral
+        const curA = Math.atan2(pr.vy, pr.vx) + dt * 1.45;
+        pr.vx = Math.cos(curA) * spd; pr.vy = Math.sin(curA) * spd;
+        pr.ang += dt * 14;
+      } else {
+        pr.ang = Math.atan2(pr.vy, pr.vx);
+      }
+      pr.x += pr.vx * dt; pr.y += pr.vy * dt;
+      const pd = Math.hypot(pr.x, pr.y);
+      if (pr.type === 'prism' && pd > arena.radius - 6 && (pr.bounces || 0) > 0) {
+        const nx = -pr.x / (pd || 1), ny = -pr.y / (pd || 1);
+        const dot = pr.vx * nx + pr.vy * ny;
+        if (dot < 0) {
+          pr.vx -= 2 * dot * nx; pr.vy -= 2 * dot * ny;
+          pr.x = -nx * (arena.radius - 8); pr.y = -ny * (arena.radius - 8);
+          pr.bounces--;
+          spawnBurst(pr.x, pr.y, '#f472b6', 5, 130);
+          SFX.tone(980, 1480, 0.05, 'sine', 0.045);
+        }
+      }
+      if (pr.life <= 0 || (pr.type !== 'prism' && pd > arena.radius) || (pr.type === 'prism' && pd > arena.radius + 10 && (pr.bounces || 0) <= 0)) { state.projectiles.splice(i, 1); continue; }
       for (const f of aliveList) {
         if (f.key === pr.owner) continue;
         if (Math.hypot(f.x - pr.x, f.y - pr.y) < f.radius + 10) {
@@ -3178,15 +3680,13 @@ const QRGen = (() => {
             if (!state.clashCooldowns[pairKey] && rel > 38) {
               state.clashCooldowns[pairKey] = 0.24; // prevent rapid frame-locked damage
               const intensity = Math.min(1.8, rel / 250);
-              const multA = TYPE_BEATS[a.stats.crest.type] === b.stats.crest.type ? 1.18 : 1.0;
-              const multB = TYPE_BEATS[b.stats.crest.type] === a.stats.crest.type ? 1.18 : 1.0;
               const critA = Math.random() < a.stats.ring.critBonus;
               const critB = Math.random() < b.stats.ring.critBonus;
 
-              const effDefB = b.stats.def * (a.dashTimer > 0 || critA ? 0.84 : 1.0);
-              const effDefA = a.stats.def * (b.dashTimer > 0 || critB ? 0.84 : 1.0);
-              let dmgB = Math.max(1.5, (a.stats.atk / Math.max(38, effDefB)) * 3.8 * intensity * multA * (a.dashTimer > 0 ? 1.5 : 1) * (critA ? 1.3 : 1));
-              let dmgA = Math.max(1.5, (b.stats.atk / Math.max(38, effDefA)) * 3.8 * intensity * multB * (b.dashTimer > 0 ? 1.5 : 1) * (critB ? 1.3 : 1));
+              const effDefB = b.stats.def * (a.dashTimer > 0 || critA ? 0.80 : 1.0);
+              const effDefA = a.stats.def * (b.dashTimer > 0 || critB ? 0.80 : 1.0);
+              let dmgB = Math.max(1.5, (a.stats.atk / Math.max(38, effDefB)) * 3.8 * intensity * (a.dashTimer > 0 ? 1.62 : 1) * (critA ? 1.35 : 1));
+              let dmgA = Math.max(1.5, (b.stats.atk / Math.max(38, effDefA)) * 3.8 * intensity * (b.dashTimer > 0 ? 1.62 : 1) * (critB ? 1.35 : 1));
               if (b.plates > 0) { b.plates--; if (b.plates <= 0) b.plateTimer = 0; dmgB = 0; dmgA *= 1.35; spawnBurst(b.x, b.y, '#7dd3fc', 12, 220); spawnFloater(b.x, b.y - 26, 'BLOCKED!', '#7dd3fc', 12.5); }
               if (a.plates > 0) { a.plates--; if (a.plates <= 0) a.plateTimer = 0; dmgA = 0; dmgB *= 1.35; spawnBurst(a.x, a.y, '#7dd3fc', 12, 220); spawnFloater(a.x, a.y - 26, 'BLOCKED!', '#7dd3fc', 12.5); }
               if (b.braceTimer > 0) { b.braceTimer = 0; dmgB *= 0.42; dmgA *= 1.35; b.skill = Math.min(100, b.skill + 12); a.vx *= 1.25; a.vy *= 1.25; spawnBurst(b.x, b.y, '#2dd4bf', 14, 240); spawnRing(b.x, b.y, '#2dd4bf', 56); spawnFloater(b.x, b.y - 28, 'COUNTER!', '#5eead4', 13); haptic(35); SFX.tone(620, 1080, 0.1, 'triangle', 0.14); }
@@ -3199,8 +3699,15 @@ const QRGen = (() => {
                 const avg = (a.rpm + b.rpm) * 0.5;
                 a.rpm += (avg - a.rpm) * 0.25; b.rpm += (avg - b.rpm) * 0.25;
               }
-              a.rpm = Math.max(0, a.rpm - 1.2 * intensity);
-              b.rpm = Math.max(0, b.rpm - 1.2 * intensity);
+              // STM shields spin loss; lunging into a high DEF+WGT wall causes recoil RPM loss & pushback
+              const stmShieldA = Math.max(0.55, 1.35 - a.stats.stm / 145);
+              const stmShieldB = Math.max(0.55, 1.35 - b.stats.stm / 145);
+              const wallRecoilOnA = a.dashTimer > 0 ? Math.max(0, (b.stats.def + b.stats.wgt * 0.5 - 88) / 48) : 0;
+              const wallRecoilOnB = b.dashTimer > 0 ? Math.max(0, (a.stats.def + a.stats.wgt * 0.5 - 88) / 48) : 0;
+              a.rpm = Math.max(0, a.rpm - (1.2 * stmShieldA + wallRecoilOnA * 3.4) * intensity);
+              b.rpm = Math.max(0, b.rpm - (1.2 * stmShieldB + wallRecoilOnB * 3.4) * intensity);
+              if (wallRecoilOnA > 0.25) { a.vx *= (1 + wallRecoilOnA * 0.24); a.vy *= (1 + wallRecoilOnA * 0.24); }
+              if (wallRecoilOnB > 0.25) { b.vx *= (1 + wallRecoilOnB * 0.24); b.vy *= (1 + wallRecoilOnB * 0.24); }
 
               a.skill = Math.min(100, a.skill + 8 + intensity * 6);
               b.skill = Math.min(100, b.skill + 8 + intensity * 6);
@@ -3222,6 +3729,7 @@ const QRGen = (() => {
                 spawnRing(cx, cy, critA || critB ? '#fbbf24' : '#fff', 42 + intensity * 24);
                 state.hitstop = 0.032; state.shake = Math.max(state.shake, 4.5 + intensity * 4);
               }
+              recordFx({ kind: 'clash', x: Math.round(cx), y: Math.round(cy), intensity: Math.round(intensity * 100) / 100, crit: !!(critA || critB), dmg: a.isPlayer ? Math.round(dmgB) : 0, dx: Math.round(b.x), dy: Math.round(b.y), critA: !!critA, isP: !!a.isPlayer });
               SFX.clash(intensity, critA || critB);
               if (intensity > 0.55 || critA || critB) haptic(18);
 
@@ -3257,6 +3765,14 @@ const QRGen = (() => {
       if (rem.length === 0) { endRound('draw', 'DRAW'); return; }
       if (rem.length === 1) { endRound(rem[0].isPlayer ? 'player' : 'rival', 'SPIN-OUT'); return; }
     }
+    if (state.recFrames) {
+      state.recElapsed += dt;
+      state.recAccum += dt;
+      if (state.recAccum >= 0.033) {
+        state.recAccum = 0;
+        captureReplayFrame();
+      }
+    }
   }
 
   function updateHUD() {
@@ -3286,10 +3802,15 @@ const QRGen = (() => {
     $('hudRHp').style.width = `${Math.round((r.hp / r.maxHp) * 100)}%`; $('hudRHpTxt').textContent = Math.round(r.hp);
 
     if (r2) {
-      $('hudR2Name').textContent = `${r2.stats.crest.character} · ${r2.stats.crest.short}${r2.out ? ' (OUT)' : ''}`;
+      const r2rPct = Math.round((r2.rpm / r2.maxRpm) * 100);
+      $('hudR2Name').textContent = `${r2.stats.crest.character} · ${r2.stats.crest.short}`;
       $('hudR2Name').style.color = r2.out ? '#64748b' : r2.stats.crest.color;
+      if ($('hudR2Spin')) $('hudR2Spin').textContent = r2.stats.spin;
+      if ($('hudR2Out')) $('hudR2Out').textContent = r2.out ? 'OUT' : '';
       $('hudR2Hp').style.width = `${Math.round((r2.hp / r2.maxHp) * 100)}%`;
-      $('hudR2Txt').textContent = r2.out ? 'ELIMINATED' : `${Math.round(r2.hp)} HP · ${Math.round((r2.rpm / r2.maxRpm) * 100)}%`;
+      if ($('hudR2HpTxt')) $('hudR2HpTxt').textContent = Math.round(r2.hp);
+      if ($('hudR2Rpm')) $('hudR2Rpm').style.width = `${r2rPct}%`;
+      if ($('hudR2RpmTxt')) $('hudR2RpmTxt').textContent = `${r2rPct}%`;
     }
 
     const stBtn = $('strikeBtn');
@@ -3365,7 +3886,7 @@ const QRGen = (() => {
     aCtx.beginPath(); aCtx.arc(0, 0, arena.radius + 2, 0, Math.PI * 2);
     aCtx.strokeStyle = '#334155'; aCtx.lineWidth = 9; aCtx.stroke();
 
-    const pOpenVisual = state.phase === 'fighting' && state.timer <= 25;
+    const pOpenVisual = (state.phase === 'fighting' || state.phase === 'replay') && state.timer <= 25;
     arena.pockets.forEach(pa => {
       aCtx.beginPath(); aCtx.arc(0, 0, arena.radius + 2, pa - arena.pocketHalf, pa + arena.pocketHalf);
       if (pOpenVisual) {
@@ -3383,15 +3904,32 @@ const QRGen = (() => {
       aCtx.fillStyle = bg; aCtx.fill(); aCtx.lineWidth = 3; aCtx.strokeStyle = '#e0f2fe'; aCtx.stroke();
     });
 
-    // Inferno magma hazard pools
+    // Magma & Cryo hazard zones
     state.hazards.forEach(hz => {
       const a = Math.min(1, hz.life / 0.8);
-      aCtx.beginPath(); aCtx.arc(hz.x, hz.y, hz.r, 0, Math.PI * 2);
-      const mg = aCtx.createRadialGradient(hz.x, hz.y, 4, hz.x, hz.y, hz.r);
-      mg.addColorStop(0, `rgba(251,191,36,${0.65 * a})`);
-      mg.addColorStop(0.55, `rgba(249,115,22,${0.55 * a})`);
-      mg.addColorStop(1, 'rgba(225,29,72,0)');
-      aCtx.fillStyle = mg; aCtx.fill();
+      if (hz.type === 'frost') {
+        aCtx.save(); aCtx.translate(hz.x, hz.y);
+        const fg = aCtx.createRadialGradient(0, 0, 8, 0, 0, hz.r);
+        fg.addColorStop(0, `rgba(165,243,252,${0.42 * a})`);
+        fg.addColorStop(0.7, `rgba(56,189,248,${0.26 * a})`);
+        fg.addColorStop(1, 'rgba(14,116,144,0)');
+        aCtx.beginPath(); aCtx.arc(0, 0, hz.r, 0, Math.PI * 2); aCtx.fillStyle = fg; aCtx.fill();
+        aCtx.strokeStyle = `rgba(165,243,252,${0.55 * a})`; aCtx.lineWidth = 2; aCtx.setLineDash([8, 6]); aCtx.stroke(); aCtx.setLineDash([]);
+        aCtx.rotate(performance.now() * 0.0007);
+        for (let k = 0; k < 6; k++) {
+          const ka = k * Math.PI / 3;
+          aCtx.beginPath(); aCtx.moveTo(0, 0); aCtx.lineTo(Math.cos(ka) * hz.r * 0.78, Math.sin(ka) * hz.r * 0.78);
+          aCtx.strokeStyle = `rgba(224,242,254,${0.3 * a})`; aCtx.lineWidth = 1.5; aCtx.stroke();
+        }
+        aCtx.restore();
+      } else {
+        aCtx.beginPath(); aCtx.arc(hz.x, hz.y, hz.r, 0, Math.PI * 2);
+        const mg = aCtx.createRadialGradient(hz.x, hz.y, 4, hz.x, hz.y, hz.r);
+        mg.addColorStop(0, `rgba(251,191,36,${0.65 * a})`);
+        mg.addColorStop(0.55, `rgba(249,115,22,${0.55 * a})`);
+        mg.addColorStop(1, 'rgba(225,29,72,0)');
+        aCtx.fillStyle = mg; aCtx.fill();
+      }
     });
 
     // Rook fortress pillars
@@ -3407,7 +3945,7 @@ const QRGen = (() => {
     });
 
     // Volt Tesla Arc lightning beams
-    if (state.phase === 'fighting') {
+    if (state.phase === 'fighting' || state.phase === 'replay') {
       state.fighters.forEach(f => {
         if (f.out || f.teslaTimer <= 0) return;
         const t = nearestOpponent(f);
@@ -3443,7 +3981,7 @@ const QRGen = (() => {
     }
 
     // Telegraph lines
-    if (state.phase === 'fighting') {
+    if (state.phase === 'fighting' || state.phase === 'replay') {
       state.fighters.forEach(f => {
         if (f.out || f.telegraphTimer <= 0) return;
         const t = nearestOpponent(f);
@@ -3459,7 +3997,7 @@ const QRGen = (() => {
       const arr = state.trails[f.key] || [];
       for (let i = 0; i < arr.length; i++) {
         const pt = arr[i];
-        if (state.phase === 'fighting') pt.life -= dt;
+        if (state.phase === 'fighting' || state.phase === 'replay') pt.life -= dt;
         if (pt.life <= 0) continue;
         aCtx.beginPath(); aCtx.arc(pt.x, pt.y, 12 * (pt.life / 0.25), 0, Math.PI * 2);
         aCtx.fillStyle = f.stats.crest.color; aCtx.globalAlpha = 0.24 * (pt.life / 0.25); aCtx.fill();
@@ -3482,11 +4020,17 @@ const QRGen = (() => {
       drawTop(aCtx, dc.x, dc.y, dc.r, dc.angle, dc.build, { alpha: 0.58, glow: true, rpmRatio: 0.9 });
     });
 
-    // Gale Lotus spiraling razor petals
+    // Gale petals & Prism ricochet shards
     state.projectiles.forEach(pr => {
       aCtx.save(); aCtx.translate(pr.x, pr.y); aCtx.rotate(pr.ang);
-      aCtx.beginPath(); aCtx.moveTo(0, -10); aCtx.quadraticCurveTo(8, 0, 0, 10); aCtx.quadraticCurveTo(-8, 0, 0, -10);
-      aCtx.fillStyle = pr.color; aCtx.shadowColor = pr.color; aCtx.shadowBlur = 8; aCtx.fill();
+      if (pr.type === 'prism') {
+        aCtx.beginPath(); aCtx.moveTo(13, 0); aCtx.lineTo(0, 5.5); aCtx.lineTo(-10, 0); aCtx.lineTo(0, -5.5); aCtx.closePath();
+        aCtx.fillStyle = pr.color; aCtx.strokeStyle = '#fff'; aCtx.lineWidth = 1.2;
+        aCtx.shadowColor = pr.color; aCtx.shadowBlur = 12; aCtx.fill(); aCtx.stroke();
+      } else {
+        aCtx.beginPath(); aCtx.moveTo(0, -10); aCtx.quadraticCurveTo(8, 0, 0, 10); aCtx.quadraticCurveTo(-8, 0, 0, -10);
+        aCtx.fillStyle = pr.color; aCtx.shadowColor = pr.color; aCtx.shadowBlur = 8; aCtx.fill();
+      }
       aCtx.restore();
     });
 
@@ -3512,6 +4056,30 @@ const QRGen = (() => {
         glow: f.dashTimer > 0 || f.skill >= 100, telegraph: f.telegraphTimer > 0 ? 1 : 0, stun: f.stunTimer,
         wobble: rpmR < 0.3 ? (0.3 - rpmR) / 0.3 : 0
       });
+      // Mirror match indicator arrow (green = player, red = opponent)
+      const isMirror = state.fighters.some(o => o !== f && !o.out && o.build && f.build && o.build.crest === f.build.crest);
+      if (isMirror) {
+        const ay = f.y - f.radius - 11;
+        aCtx.save();
+        aCtx.beginPath();
+        aCtx.moveTo(f.x - 5.5, ay - 7);
+        aCtx.lineTo(f.x + 5.5, ay - 7);
+        aCtx.lineTo(f.x, ay);
+        aCtx.closePath();
+        aCtx.fillStyle = f.isPlayer ? '#22c55e' : '#ef4444';
+        aCtx.strokeStyle = '#ffffff';
+        aCtx.lineWidth = 1.4;
+        aCtx.fill();
+        aCtx.stroke();
+        aCtx.restore();
+      }
+      // Poisoned toxic aura ring
+      if (f.poisonTimer > 0) {
+        aCtx.save();
+        aCtx.beginPath(); aCtx.arc(f.x, f.y, f.radius + 9 + Math.sin(performance.now() * 0.012) * 2.5, 0, Math.PI * 2);
+        aCtx.strokeStyle = 'rgba(74,222,128,0.8)'; aCtx.lineWidth = 2.5; aCtx.setLineDash([5, 5]); aCtx.stroke(); aCtx.setLineDash([]);
+        aCtx.restore();
+      }
       // Aegis orbiting hard-light shield plates
       if (f.plates > 0) {
         for (let pi = 0; pi < f.plates; pi++) {
@@ -3575,9 +4143,266 @@ const QRGen = (() => {
 
   function togglePause() {
     if (state.view !== 'battle') return;
-    if (state.phase === 'fighting') { state.prevPhase = state.phase; state.phase = 'paused'; SFX.updateHum(false, 0); $('pauseOverlay').classList.add('active'); }
+    if (state.phase === 'fighting' || state.phase === 'replay') { state.prevPhase = state.phase; state.phase = 'paused'; SFX.updateHum(false, 0); $('pauseOverlay').classList.add('active'); }
     else if (state.phase === 'paused') { state.phase = state.prevPhase; $('pauseOverlay').classList.remove('active'); }
   }
+
+
+  // --- LIVE SPECIAL PREVIEW SHOWCASE ---
+  const SP = {
+    open: false, idx: 0, raf: null, last: 0, timer: 0, fired: false,
+    actor: null, dummy: null, hazards: [], projectiles: [], pillars: [], decoys: [],
+    particles: [], rings: [], floaters: [], shake: 0, radius: 132
+  };
+
+  function spRenderChips() {
+    $('spChips').innerHTML = CRESTS.map((c, i) => {
+      const act = i === SP.idx;
+      return `<button type="button" data-sp-i="${i}" class="btn" style="padding:5px 6px;font-size:10.5px;justify-content:flex-start;gap:5px;border-color:${act ? c.color : 'var(--border)'};background:${act ? 'rgba(30,41,59,.95)' : 'var(--panel)'};color:${act ? '#fff' : 'var(--muted)'};"><span style="width:7px;height:7px;border-radius:50%;background:${c.color};flex:0 0 auto;"></span><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${c.short}</span></button>`;
+    }).join('');
+    $('spChips').querySelectorAll('button[data-sp-i]').forEach(btn => {
+      btn.addEventListener('click', () => spSelect(Number(btn.dataset.spI)));
+    });
+  }
+
+  function spSelect(idx) {
+    SP.idx = (idx + CRESTS.length) % CRESTS.length;
+    const c = CRESTS[SP.idx];
+    $('spTitle').textContent = `${c.name} — ${c.skillName}`;
+    $('spTitle').style.color = c.color;
+    $('spDesc').textContent = `${c.type} · ${c.skillDesc}`;
+    SP.hazards = []; SP.projectiles = []; SP.pillars = []; SP.decoys = [];
+    SP.particles = []; SP.rings = []; SP.floaters = []; SP.shake = 0;
+    SP.timer = 0; SP.fired = false;
+    SP.actor = { x: -64, y: 0, vx: 0, vy: 0, r: 19, angle: 0, rpm: 100, hp: 150, build: { crest: c.id, ring: 'sawtooth', driver: 'dart', spin: 'CW' }, plates: 0, plateTimer: 0, plateAngle: 0, magmaTimer: 0, magmaTick: 0, teslaTimer: 0, teslaTick: 0, anchorTimer: 0, drakeSlamTimer: 0 };
+    SP.dummy = { x: 64, y: 0, vx: 0, vy: 0, r: 19, angle: 0, rpm: 100, hp: 150, build: { crest: 'aegis', ring: 'bastion', driver: 'drift', spin: 'CW' }, poisonTimer: 0, poisonTick: 0, stunTimer: 0 };
+    spRenderChips();
+  }
+
+  function spBurst(x, y, color, n, spd) {
+    for (let i = 0; i < n; i++) {
+      const a = Math.random() * Math.PI * 2, s = spd * (0.35 + Math.random() * 0.75);
+      SP.particles.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: 0.35 + Math.random() * 0.25, maxLife: 0.6, color, size: 2 + Math.random() * 2.5 });
+    }
+  }
+  function spRing(x, y, color, maxR) { SP.rings.push({ x, y, r: 10, maxR, color, life: 0.45, maxLife: 0.45 }); }
+  function spFloat(x, y, txt, color) { SP.floaters.push({ x, y, txt, color, life: 0.95, maxLife: 0.95 }); }
+
+  function spFire() {
+    const a = SP.actor, d = SP.dummy, c = CRESTS[SP.idx];
+    if (!a || !d) return;
+    SP.fired = true; SP.timer = 0.01;
+    a.x = -64; a.y = 0; a.vx = 0; a.vy = 0; a.plates = 0; a.magmaTimer = 0; a.teslaTimer = 0; a.anchorTimer = 0; a.drakeSlamTimer = 0;
+    d.x = 64; d.y = 0; d.vx = 0; d.vy = 0; d.poisonTimer = 0; d.stunTimer = 0;
+    SP.hazards = []; SP.projectiles = []; SP.pillars = []; SP.decoys = [];
+    spRing(a.x, a.y, c.color, 72);
+    if (c.id === 'aegis') {
+      a.plates = 3; a.plateTimer = 3.8; spFloat(a.x, a.y - 28, '3× BULWARK!', '#7dd3fc');
+    } else if (c.id === 'ember') {
+      a.magmaTimer = 2.6; a.magmaTick = 0; a.vx = 250; a.vy = 45; spFloat(a.x, a.y - 28, 'INFERNO!', '#fb7185');
+    } else if (c.id === 'gale') {
+      for (let i = 0; i < 10; i++) {
+        const ang = (i * Math.PI * 2) / 10;
+        SP.projectiles.push({ type: 'petal', x: a.x + Math.cos(ang) * 24, y: a.y + Math.sin(ang) * 24, vx: Math.cos(ang) * 145, vy: Math.sin(ang) * 145, ang, life: 2.2, color: '#34d399' });
+      }
+      spFloat(a.x, a.y - 28, 'PETAL VOLLEY!', '#6ee7b7');
+    } else if (c.id === 'volt') {
+      a.teslaTimer = 2.4; a.teslaTick = 0; spFloat(a.x, a.y - 28, 'TESLA ARC!', '#fef08a');
+    } else if (c.id === 'rook') {
+      a.anchorTimer = 2.6;
+      for (let i = 0; i < 4; i++) {
+        const pa = i * Math.PI * 0.5 + Math.PI * 0.25;
+        SP.pillars.push({ x: a.x + Math.cos(pa) * 44, y: a.y + Math.sin(pa) * 44, r: 10, life: 3.4, maxLife: 3.4 });
+      }
+      spFloat(a.x, a.y - 28, 'FORTRESS!', '#c4b5fd');
+    } else if (c.id === 'solaris') {
+      SP.decoys.push({ x: 0, y: 0, orbitA: 0, r: 17, life: 3.4, maxLife: 3.4, build: a.build, angle: 0 });
+      spFloat(a.x, a.y - 28, 'SOLAR MIRAGE!', '#fed7aa');
+    } else if (c.id === 'viper') {
+      a.vx = 230; d.poisonTimer = 3.6; d.poisonTick = 0.2;
+      spBurst(d.x, d.y, '#4ade80', 12, 110); spRing(d.x, d.y, '#4ade80', 54); spFloat(d.x, d.y - 28, 'POISONED!', '#86efac');
+    } else if (c.id === 'frost') {
+      SP.hazards.push({ type: 'frost', x: d.x, y: d.y, r: 58, life: 3.8, maxLife: 3.8 });
+      spRing(d.x, d.y, '#67e8f9', 64); spFloat(d.x, d.y - 28, 'CRYO FIELD!', '#a5f3fc');
+    } else if (c.id === 'chrono') {
+      d.stunTimer = 0.9; spRing(a.x, a.y, '#c084fc', 96); spRing(a.x, a.y, '#c084fc', 54); spFloat(a.x, a.y - 28, 'TIME WARP!', '#e9d5ff');
+    } else if (c.id === 'drake') {
+      a.vx = 360; a.drakeSlamTimer = 0.9; spFloat(a.x, a.y - 28, 'METEOR DIVE!', '#fca5a5');
+    } else if (c.id === 'titan') {
+      a.anchorTimer = 2.6; d.vx = 230; SP.shake = 8;
+      spRing(a.x, a.y, '#94a3b8', 110); spBurst(d.x, d.y, '#e2e8f0', 12, 140); spFloat(a.x, a.y - 28, 'IRON METEOR!', '#e2e8f0');
+    } else if (c.id === 'prism') {
+      for (let i = 0; i < 4; i++) {
+        const ang = (i - 1.5) * 0.48;
+        SP.projectiles.push({ type: 'prism', bounces: 3, x: a.x + Math.cos(ang) * 24, y: a.y + Math.sin(ang) * 24, vx: Math.cos(ang) * 235, vy: Math.sin(ang) * 235, ang, life: 3.0, color: '#f472b6' });
+      }
+      spFloat(a.x, a.y - 28, 'RICOCHET!', '#fbcfe8');
+    }
+  }
+
+  function spTick(ts) {
+    if (!SP.open) return;
+    const dt = Math.min(0.05, (ts - SP.last) / 1000 || 0.016);
+    SP.last = ts;
+    const cv = $('spCanvas'), ctx = cv.getContext('2d');
+    const a = SP.actor, d = SP.dummy, R = SP.radius;
+    SP.timer += dt;
+    if (!SP.fired && SP.timer >= 0.55) spFire();
+    if (SP.fired && SP.timer >= 3.8) spFire();
+
+    a.angle += dt * 16; d.angle += dt * (d.stunTimer > 0 ? 3 : 14);
+    if (d.stunTimer > 0) d.stunTimer -= dt;
+    if (a.plates > 0) { a.plateTimer -= dt; a.plateAngle += dt * 4.2; if (a.plateTimer <= 0) a.plates = 0; }
+    if (a.magmaTimer > 0) {
+      a.magmaTimer -= dt; a.magmaTick -= dt;
+      if (a.magmaTick <= 0) { a.magmaTick = 0.22; SP.hazards.push({ type: 'magma', x: a.x, y: a.y, r: 16, life: 2.0, maxLife: 2.0 }); }
+    }
+    if (a.teslaTimer > 0) {
+      a.teslaTimer -= dt; a.teslaTick -= dt;
+      if (a.teslaTick <= 0) { a.teslaTick = 0.35; spBurst(d.x, d.y, '#facc15', 4, 80); }
+    }
+    if (d.poisonTimer > 0) {
+      d.poisonTimer -= dt; d.poisonTick -= dt;
+      if (d.poisonTick <= 0) { d.poisonTick = 0.5; spBurst(d.x, d.y, '#4ade80', 4, 70); spFloat(d.x, d.y - 20, 'POISON -2', '#86efac'); }
+    }
+    if (a.drakeSlamTimer > 0) {
+      a.drakeSlamTimer -= dt;
+      if (Math.random() < dt * 26) spBurst(a.x, a.y, '#ef4444', 2, 70);
+      if (Math.hypot(d.x - a.x, d.y - a.y) < a.r + d.r + 12) {
+        a.drakeSlamTimer = 0; d.vx = 250; a.vx = -60; SP.shake = 9;
+        spRing(d.x, d.y, '#ef4444', 76); spBurst(d.x, d.y, '#fb7185', 16, 160); spFloat(d.x, d.y - 28, 'METEOR -14!', '#fca5a5');
+      }
+    }
+    [a, d].forEach(f => {
+      f.x += f.vx * dt; f.y += f.vy * dt;
+      f.vx *= Math.pow(0.28, dt); f.vy *= Math.pow(0.28, dt);
+      const dd = Math.hypot(f.x, f.y);
+      if (dd > R - f.r) {
+        const nx = f.x / dd, ny = f.y / dd;
+        f.x = nx * (R - f.r); f.y = ny * (R - f.r);
+        f.vx *= -0.5; f.vy *= -0.5;
+      }
+    });
+    for (let i = SP.hazards.length - 1; i >= 0; i--) { SP.hazards[i].life -= dt; if (SP.hazards[i].life <= 0) SP.hazards.splice(i, 1); }
+    for (let i = SP.pillars.length - 1; i >= 0; i--) { SP.pillars[i].life -= dt; if (SP.pillars[i].life <= 0) SP.pillars.splice(i, 1); }
+    for (let i = SP.decoys.length - 1; i >= 0; i--) {
+      const dc = SP.decoys[i]; dc.life -= dt; dc.orbitA += dt * 2.5; dc.angle += dt * 16;
+      dc.x = Math.cos(dc.orbitA) * 32; dc.y = Math.sin(dc.orbitA) * 26;
+      if (dc.life <= 0) SP.decoys.splice(i, 1);
+    }
+    for (let i = SP.projectiles.length - 1; i >= 0; i--) {
+      const pr = SP.projectiles[i]; pr.life -= dt;
+      if (pr.type !== 'prism') {
+        const ca = Math.atan2(pr.vy, pr.vx) + dt * 1.6, spd = Math.hypot(pr.vx, pr.vy);
+        pr.vx = Math.cos(ca) * spd; pr.vy = Math.sin(ca) * spd; pr.ang += dt * 14;
+      } else { pr.ang = Math.atan2(pr.vy, pr.vx); }
+      pr.x += pr.vx * dt; pr.y += pr.vy * dt;
+      const pd = Math.hypot(pr.x, pr.y);
+      if (pr.type === 'prism' && pd > R - 5 && pr.bounces > 0) {
+        const nx = -pr.x / pd, ny = -pr.y / pd, dot = pr.vx * nx + pr.vy * ny;
+        if (dot < 0) { pr.vx -= 2 * dot * nx; pr.vy -= 2 * dot * ny; pr.x = -nx * (R - 6); pr.y = -ny * (R - 6); pr.bounces--; spBurst(pr.x, pr.y, '#f472b6', 5, 90); }
+      }
+      if (pr.life <= 0 || (pr.type !== 'prism' && pd > R)) SP.projectiles.splice(i, 1);
+    }
+
+    ctx.clearRect(0, 0, cv.width, cv.height);
+    ctx.save();
+    if (SP.shake > 0) { SP.shake = Math.max(0, SP.shake - dt * 28); ctx.translate((Math.random() - 0.5) * SP.shake, (Math.random() - 0.5) * SP.shake); }
+    ctx.translate(cv.width / 2, cv.height / 2);
+    const bg = ctx.createRadialGradient(0, 0, 8, 0, 0, R);
+    bg.addColorStop(0, '#1e2c4a'); bg.addColorStop(0.7, '#0f172a'); bg.addColorStop(1, '#04070f');
+    ctx.beginPath(); ctx.arc(0, 0, R, 0, Math.PI * 2); ctx.fillStyle = bg; ctx.fill();
+    ctx.strokeStyle = '#334155'; ctx.lineWidth = 6; ctx.stroke();
+
+    SP.hazards.forEach(hz => {
+      const al = Math.min(1, hz.life / 0.7);
+      if (hz.type === 'frost') {
+        ctx.save(); ctx.translate(hz.x, hz.y);
+        const fg = ctx.createRadialGradient(0, 0, 5, 0, 0, hz.r);
+        fg.addColorStop(0, `rgba(165,243,252,${0.42 * al})`); fg.addColorStop(1, 'rgba(14,116,144,0)');
+        ctx.beginPath(); ctx.arc(0, 0, hz.r, 0, Math.PI * 2); ctx.fillStyle = fg; ctx.fill();
+        ctx.strokeStyle = `rgba(165,243,252,${0.55 * al})`; ctx.lineWidth = 1.6; ctx.setLineDash([6, 4]); ctx.stroke(); ctx.setLineDash([]);
+        ctx.restore();
+      } else {
+        const mg = ctx.createRadialGradient(hz.x, hz.y, 2, hz.x, hz.y, hz.r);
+        mg.addColorStop(0, `rgba(251,191,36,${0.65 * al})`); mg.addColorStop(0.6, `rgba(249,115,22,${0.5 * al})`); mg.addColorStop(1, 'rgba(225,29,72,0)');
+        ctx.beginPath(); ctx.arc(hz.x, hz.y, hz.r, 0, Math.PI * 2); ctx.fillStyle = mg; ctx.fill();
+      }
+    });
+    SP.pillars.forEach(pl => {
+      ctx.beginPath(); ctx.arc(pl.x, pl.y, pl.r, 0, Math.PI * 2); ctx.fillStyle = '#312e81'; ctx.fill();
+      ctx.lineWidth = 2; ctx.strokeStyle = '#c4b5fd'; ctx.stroke();
+    });
+    if (a.teslaTimer > 0) {
+      ctx.save(); ctx.beginPath(); ctx.moveTo(a.x, a.y);
+      ctx.lineTo((a.x + d.x) / 2 + (Math.random() - 0.5) * 18, (a.y + d.y) / 2 + (Math.random() - 0.5) * 18);
+      ctx.lineTo(d.x, d.y); ctx.strokeStyle = '#fef08a'; ctx.lineWidth = 3; ctx.shadowColor = '#facc15'; ctx.shadowBlur = 12; ctx.stroke(); ctx.restore();
+    }
+    SP.decoys.forEach(dc => drawTop(ctx, dc.x, dc.y, dc.r, dc.angle, dc.build, { alpha: 0.55, glow: true, rpmRatio: 0.9 }));
+    SP.projectiles.forEach(pr => {
+      ctx.save(); ctx.translate(pr.x, pr.y); ctx.rotate(pr.ang);
+      if (pr.type === 'prism') {
+        ctx.beginPath(); ctx.moveTo(10, 0); ctx.lineTo(0, 4.5); ctx.lineTo(-8, 0); ctx.lineTo(0, -4.5); ctx.closePath();
+        ctx.fillStyle = pr.color; ctx.strokeStyle = '#fff'; ctx.lineWidth = 1; ctx.fill(); ctx.stroke();
+      } else {
+        ctx.beginPath(); ctx.moveTo(0, -8); ctx.quadraticCurveTo(6, 0, 0, 8); ctx.quadraticCurveTo(-6, 0, 0, -8);
+        ctx.fillStyle = pr.color; ctx.fill();
+      }
+      ctx.restore();
+    });
+    drawTop(ctx, d.x, d.y, d.r, d.angle, d.build, { rpmRatio: 0.85, stun: d.stunTimer });
+    if (d.poisonTimer > 0) {
+      ctx.beginPath(); ctx.arc(d.x, d.y, d.r + 7 + Math.sin(ts * 0.012) * 2, 0, Math.PI * 2);
+      ctx.strokeStyle = 'rgba(74,222,128,0.85)'; ctx.lineWidth = 2; ctx.setLineDash([4, 4]); ctx.stroke(); ctx.setLineDash([]);
+    }
+    drawTop(ctx, a.x, a.y, a.r, a.angle, a.build, { rpmRatio: 1, glow: true });
+    if (a.plates > 0) {
+      for (let pi = 0; pi < a.plates; pi++) {
+        const pa = a.plateAngle + (pi * Math.PI * 2) / 3;
+        ctx.save(); ctx.translate(a.x + Math.cos(pa) * (a.r + 12), a.y + Math.sin(pa) * (a.r + 12)); ctx.rotate(pa + Math.PI / 2);
+        ctx.fillStyle = '#7dd3fc'; ctx.fillRect(-7, -2.5, 14, 5); ctx.restore();
+      }
+    }
+    for (let i = SP.rings.length - 1; i >= 0; i--) {
+      const rg = SP.rings[i]; rg.life -= dt; if (rg.life <= 0) { SP.rings.splice(i, 1); continue; }
+      const u = 1 - rg.life / rg.maxLife;
+      ctx.globalAlpha = 1 - u; ctx.beginPath(); ctx.arc(rg.x, rg.y, rg.maxR * u, 0, Math.PI * 2); ctx.strokeStyle = rg.color; ctx.lineWidth = 2.5; ctx.stroke();
+    }
+    for (let i = SP.particles.length - 1; i >= 0; i--) {
+      const pt = SP.particles[i]; pt.life -= dt; pt.x += pt.vx * dt; pt.y += pt.vy * dt;
+      if (pt.life <= 0) { SP.particles.splice(i, 1); continue; }
+      ctx.globalAlpha = pt.life / pt.maxLife; ctx.fillStyle = pt.color; ctx.beginPath(); ctx.arc(pt.x, pt.y, pt.size, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.globalAlpha = 1; ctx.textAlign = 'center'; ctx.font = '900 11px system-ui, sans-serif';
+    for (let i = SP.floaters.length - 1; i >= 0; i--) {
+      const fl = SP.floaters[i]; fl.life -= dt; fl.y -= dt * 24;
+      if (fl.life <= 0) { SP.floaters.splice(i, 1); continue; }
+      ctx.globalAlpha = fl.life / fl.maxLife; ctx.fillStyle = fl.color; ctx.fillText(fl.txt, fl.x, fl.y);
+    }
+    ctx.restore();
+    SP.raf = requestAnimationFrame(spTick);
+  }
+
+  function openSpecialPreview() {
+    const curIdx = Math.max(0, CRESTS.findIndex(c => c.id === state.playerBuild.crest));
+    SP.open = true;
+    $('specialPreviewModal').classList.add('active');
+    spSelect(curIdx);
+    SP.last = performance.now();
+    cancelAnimationFrame(SP.raf);
+    SP.raf = requestAnimationFrame(spTick);
+  }
+  function closeSpecialPreview() {
+    SP.open = false;
+    cancelAnimationFrame(SP.raf);
+    $('specialPreviewModal').classList.remove('active');
+  }
+  $('openSpecialPreviewBtn').addEventListener('click', openSpecialPreview);
+  $('spCloseBtn').addEventListener('click', closeSpecialPreview);
+  $('specialPreviewModal').addEventListener('click', e => { if (e.target === $('specialPreviewModal')) closeSpecialPreview(); });
+  $('spPrevBtn').addEventListener('click', () => spSelect(SP.idx - 1));
+  $('spNextBtn').addEventListener('click', () => spSelect(SP.idx + 1));
+  $('spFireBtn').addEventListener('click', spFire);
 
   // --- EVENTS ---
   const partTabs = [['tabCrest', 'slotCrest'], ['tabRing', 'slotRing'], ['tabDriver', 'slotDriver']];
@@ -3736,9 +4561,10 @@ const QRGen = (() => {
     $('installBtn').style.display = 'none';
   });
 
-  $('resultBracketBtn').addEventListener('click', () => { renderBracketModal(); $('bracketModal').classList.add('active'); });
-  $('bracketCloseBtn').addEventListener('click', () => $('bracketModal').classList.remove('active'));
-  $('bracketModal').addEventListener('click', e => { if (e.target === $('bracketModal')) $('bracketModal').classList.remove('active'); });
+  $('resultBracketBtn').addEventListener('click', () => { $('resultOverlay').classList.remove('active'); openBracketModal(); });
+  $('bracketGarageBtn').addEventListener('click', () => { $('bracketModal').classList.remove('active'); switchView('garage'); });
+  $('bracketNewCupBtn').addEventListener('click', () => { $('bracketModal').classList.remove('active'); startNewMatch(); });
+  // Bracket modal intentionally cannot be dismissed without playing/watching, starting a new tournament, or returning to Garage.
   $('resultEditBtn').addEventListener('click', () => {
     if (state.format === 'p2p' && P2P.connected) {
       P2P.send({ type: 'goto_garage' });
@@ -3768,8 +4594,8 @@ const QRGen = (() => {
       }
       return;
     }
-    if (act === 'cup_next') { state.cupStage++; if (state.bracket) { state.rivalBuild = state.cupStage === 2 ? state.bracket.sf[0].b : state.bracket.fin.b; } else state.rivalBuild = randomBuild(); prepareRound(); }
-    else if (act === 'survival_next') { state.survivalStage++; state.rivalBuild = randomBuild(); prepareRound(); }
+    if (act === 'cup_next' || (state.format === 'cup' && state.bracket && state.bracket.complete)) { $('resultOverlay').classList.remove('active'); openBracketModal(); }
+    else if (act === 'survival_next') { state.survivalStage++; prepareRound(); }
     else if (act === 'next' && state.format === 'relay') { state.round++; prepareRound(); }
     else if (act === 'rematch') { if (state.format === 'cup') state.rivalBuild = randomBuild(); startNewMatch(); }
     else { state.round++; prepareRound(); }
