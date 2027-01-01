@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Battle Tops</title>
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js" defer></script>
   <meta name="theme-color" content="#0a0e1c">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -429,6 +430,26 @@
   }
 
   .nudge-hint { text-align: center; font-size: 10.5px; color: var(--muted); }
+  .battle-controls.cols-3 { grid-template-columns: 1fr 1fr 1fr; }
+  @media (max-width: 520px) { .battle-controls.cols-3 { grid-template-columns: 1fr 1fr; } .ctrl-brace { grid-column: 1 / -1; } }
+  .action-btn.brace-ready { background: linear-gradient(135deg, #1e3a5f, #0f766e); border-color: rgba(45,212,191,0.55); }
+  .action-btn.brace-active { background: linear-gradient(135deg, #0d9488, #f59e0b); border-color: #fff; box-shadow: 0 0 22px rgba(45,212,191,0.7); }
+  .action-fill.brace { background: rgba(45, 212, 191, 0.28); }
+  .qr-box { display: none; align-items: center; justify-content: center; background: #fff; padding: 10px; border-radius: 12px; width: fit-content; margin: 4px auto 0; box-shadow: 0 8px 22px rgba(0,0,0,0.45); }
+  .qr-box.show { display: flex; }
+  .qr-box svg { display: block; width: 184px; height: 184px; }
+  .bracket-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  @media (max-width: 560px) { .bracket-grid { grid-template-columns: 1fr; } }
+  .bracket-col { display: flex; flex-direction: column; gap: 7px; justify-content: space-around; }
+  .bracket-col-title { font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; color: var(--cyan); text-align: center; }
+  .b-match { background: #091020; border: 1px solid var(--border); border-radius: 10px; padding: 6px 8px; display: flex; flex-direction: column; gap: 4px; font-size: 10.5px; }
+  .b-match.active-match { border-color: var(--amber); box-shadow: 0 0 12px rgba(251,191,36,0.25); }
+  .b-slot { display: flex; justify-content: space-between; align-items: center; padding: 2px 4px; border-radius: 5px; font-weight: 700; }
+  .b-slot.win { background: rgba(52,211,153,0.16); color: #a7f3d0; }
+  .b-slot.lose { opacity: 0.48; text-decoration: line-through; }
+  .b-slot.you { color: var(--cyan); }
+  .b-actions { display: flex; gap: 4px; margin-top: 2px; }
+  .b-actions button { flex: 1; padding: 3px 5px; font-size: 9.5px; justify-content: center; border-radius: 6px; }
   .kbd {
     display: inline-block; padding: 1px 5px; font-size: 9.5px; font-weight: 700;
     border-radius: 4px; background: #0b1224; border: 1px solid var(--border); color: #cbd5e1;
@@ -454,6 +475,9 @@
       <button id="p2pOpenBtn" class="btn" type="button" title="Real-Time P2P Multiplayer"><span id="p2pDot" class="p2p-dot"></span>P2P</button>
       <button id="speedBtn" class="btn" type="button" title="Battle Speed">1x Speed</button>
       <button id="pauseBtn" class="btn" type="button" style="display:none;">⏸ Pause</button>
+      <button id="installBtn" class="btn btn-primary" type="button" style="display:none;" title="Install Battle Tops App">📲 Install</button>
+      <button id="watchBtn" class="btn" type="button" title="Toggle AI Watch Mode">👁 Watch</button>
+      <button id="hapticsBtn" class="btn" type="button" title="Toggle Haptic Vibration">📳 Haptics</button>
       <button id="muteBtn" class="btn" type="button">🔊 Sound</button>
     </div>
   </header>
@@ -502,7 +526,7 @@
         <!-- 3-Part Builder (6x6x6 = 216 combos) -->
         <div class="card">
           <div class="card-title">
-            <span>3-Part Loadout · 216 Builds</span>
+            <span>3-Part Loadout · 1,728 Builds</span>
             <div style="display:flex;gap:5px;align-items:center;">
               <button id="preset1" class="btn" type="button" style="padding:2px 7px;font-size:10px;" title="Load/Save Slot 1">1</button>
               <button id="preset2" class="btn" type="button" style="padding:2px 7px;font-size:10px;" title="Load/Save Slot 2">2</button>
@@ -511,15 +535,20 @@
               <button id="randPlayerBtn" class="btn" type="button" style="padding:2px 8px;font-size:10px;">🎲 Random Build</button>
             </div>
           </div>
-          <div class="slot-section">
+          <div class="seg-toggle" id="partSlotTabs" style="margin-bottom:4px;">
+            <button id="tabCrest" class="active" type="button">Crests</button>
+            <button id="tabRing" type="button">Rings</button>
+            <button id="tabDriver" type="button">Drivers</button>
+          </div>
+          <div id="slotCrest" class="slot-section">
             <div class="slot-label"><span>1. Crest / Avatar (Skill &amp; Type)</span></div>
             <div id="crestGrid" class="part-grid"></div>
           </div>
-          <div class="slot-section">
+          <div id="slotRing" class="slot-section" style="display:none;">
             <div class="slot-label"><span>2. Weight Ring (Mass &amp; Contact)</span></div>
             <div id="ringGrid" class="part-grid"></div>
           </div>
-          <div class="slot-section">
+          <div id="slotDriver" class="slot-section" style="display:none;">
             <div class="slot-label"><span>3. Driver Tip (Orbit &amp; Strike Tempo)</span></div>
             <div id="driverGrid" class="part-grid"></div>
           </div>
@@ -641,6 +670,7 @@
                 <div class="rs-cell"><div id="rsMaxCombo" class="rs-val">0x</div><div class="rs-lbl">Combo</div></div>
               </div>
               <div class="result-actions">
+                <button id="resultBracketBtn" class="btn" type="button" style="display:none;">Bracket</button>
                 <button id="resultEditBtn" class="btn" type="button">Edit Build</button>
                 <button id="resultNextBtn" class="btn btn-primary" type="button">Next Round</button>
               </div>
@@ -664,19 +694,19 @@
           </div>
           <div class="launch-main-row">
             <div class="launch-track">
-              <div style="position:absolute;top:0;bottom:0;left:45%;width:50%;background:rgba(56,189,248,0.22);"></div>
-              <div class="launch-sweet" style="left:70%;width:16%;"></div>
+              <div id="launchGoodZone" style="position:absolute;top:0;bottom:0;left:38%;width:58%;background:rgba(56,189,248,0.22);"></div>
+              <div id="launchSweetZone" class="launch-sweet" style="left:70%;width:14%;"></div>
               <div id="launchCursor" class="launch-cursor" style="left:10%;"></div>
             </div>
             <button id="launchBtn" class="btn btn-primary launch-go-btn" type="button">LAUNCH! (Space)</button>
           </div>
           <div class="launch-legend">
-            <span>Blue: Good (+10% RPM)</span>
-            <span>Gold: <strong style="color:var(--amber);">PERFECT</strong> (+20% RPM &amp; +25% Skill)</span>
+            <span id="launchGoodLegend">Blue: Good (+10% RPM)</span>
+            <span id="launchPerfLegend">Gold: <strong style="color:var(--amber);">PERFECT</strong> (+20% RPM &amp; +25% Skill)</span>
           </div>
         </div>
 
-        <div id="battleControls" class="battle-controls">
+        <div id="battleControls" class="battle-controls cols-3">
           <div class="ctrl-pair">
             <button id="strikeBtn" class="action-btn strike-ready" type="button" disabled>
               <div id="strikeBtnFill" class="action-fill strike"></div>
@@ -693,9 +723,17 @@
             </button>
             <div class="mode-chip-row"><span>Special</span><button id="skillAutoBtn" class="mini-toggle" type="button">Manual</button></div>
           </div>
+          <div class="ctrl-pair ctrl-brace">
+            <button id="braceBtn" class="action-btn brace-ready" type="button" disabled>
+              <div id="braceBtnFill" class="action-fill brace"></div>
+              <span id="braceBtnLabel">🛡 Brace</span>
+              <span id="braceBtnPct" style="font-variant-numeric:tabular-nums;">READY</span>
+            </button>
+            <div class="mode-chip-row"><span>Counter pulse (B)</span></div>
+          </div>
         </div>
         <div id="nudgeHint" class="nudge-hint">
-          <span class="kbd">Shift</span>/<span class="kbd">F</span> Strike Dash &nbsp;·&nbsp; <span class="kbd">Space</span> Launch / Special &nbsp;·&nbsp; <span class="kbd">P</span> Pause
+          <span class="kbd">Shift</span>/<span class="kbd">F</span> Strike &nbsp;·&nbsp; <span class="kbd">B</span> Brace &nbsp;·&nbsp; <span class="kbd">Space</span> Launch / Special &nbsp;·&nbsp; <span class="kbd">P</span> Pause
         </div>
       </div>
     </section>
@@ -710,46 +748,50 @@
         <span><span id="p2pModalDot" class="p2p-dot"></span><span id="p2pStatusText">Offline · Serverless WebRTC</span></span>
         <span id="p2pPingText" style="color:var(--muted);font-variant-numeric:tabular-nums;"></span>
       </div>
-      <div style="font-size:11px;color:var(--muted);line-height:1.38;">
-        Connect directly browser-to-browser with no server needed. Works across tabs or separate devices by trading a room code.
-      </div>
       <div class="seg-toggle cols-2">
-        <button id="p2pTabHost" class="active" type="button">Host Room</button>
-        <button id="p2pTabJoin" type="button">Join Room</button>
+        <button id="p2pTabHost" class="active" type="button">Host</button>
+        <button id="p2pTabJoin" type="button">Join</button>
+      </div>
+      <div class="seg-toggle cols-2" id="p2pFormatToggle">
+        <button id="p2pFmtDuel" class="active" type="button">1v1 Duel</button>
+        <button id="p2pFmtRelay" type="button">3v3 Relay</button>
       </div>
 
       <div id="p2pHostPane" style="display:flex;flex-direction:column;gap:8px;">
-        <div class="p2p-section">
-          <div class="p2p-step">1. Create Offer Code</div>
-          <div class="p2p-row">
-            <button id="p2pCreateOfferBtn" class="btn btn-primary" type="button" style="padding:6px 11px;font-size:11px;">Create Room Offer</button>
-            <button id="p2pCopyOfferBtn" class="btn" type="button" style="padding:6px 11px;font-size:11px;">Copy Offer</button>
+        <div class="p2p-section" style="align-items:center;text-align:center;">
+          <span class="p2p-step">Room Code</span>
+          <div id="p2pRoomCode" style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:30px;font-weight:900;letter-spacing:0.2em;color:var(--cyan);padding:4px 0;">·····</div>
+          <div id="p2pHostQR" class="qr-box"></div>
+          <div class="p2p-row" style="justify-content:center;margin-top:4px;">
+            <button id="p2pNewRoomBtn" class="btn" type="button" style="padding:6px 11px;font-size:11px;">New Code</button>
+            <button id="p2pCopyCodeBtn" class="btn btn-primary" type="button" style="padding:6px 12px;font-size:11px;">Copy Code</button>
+            <button id="p2pCopyLinkBtn" class="btn" type="button" style="padding:6px 12px;font-size:11px;">Copy Link</button>
           </div>
-          <textarea id="p2pOfferOut" class="p2p-textarea" readonly placeholder="Click Create Room Offer to generate your invite code..."></textarea>
-        </div>
-        <div class="p2p-section">
-          <div class="p2p-step">2. Paste Guest's Answer Code</div>
-          <textarea id="p2pAnswerIn" class="p2p-textarea" placeholder="Paste the answer code your opponent sends back..."></textarea>
-          <button id="p2pAcceptAnswerBtn" class="btn btn-primary" type="button" style="padding:6px 11px;font-size:11px;justify-content:center;">Connect Opponent</button>
+          <div style="font-size:10.5px;color:var(--muted);">Share this code or scan the QR — connects automatically when your opponent joins.</div>
         </div>
       </div>
 
       <div id="p2pJoinPane" style="display:none;flex-direction:column;gap:8px;">
         <div class="p2p-section">
-          <div class="p2p-step">1. Paste Host's Offer Code</div>
-          <textarea id="p2pOfferIn" class="p2p-textarea" placeholder="Paste the host's offer code here..."></textarea>
-          <button id="p2pCreateAnswerBtn" class="btn btn-primary" type="button" style="padding:6px 11px;font-size:11px;justify-content:center;">Generate Answer Code</button>
-        </div>
-        <div class="p2p-section">
-          <div class="p2p-step">2. Send This Answer Back</div>
-          <textarea id="p2pAnswerOut" class="p2p-textarea" readonly placeholder="Your answer code will appear here..."></textarea>
-          <button id="p2pCopyAnswerBtn" class="btn" type="button" style="padding:6px 11px;font-size:11px;justify-content:center;">Copy Answer Code</button>
+          <span class="p2p-step">Enter 5-Letter Room Code</span>
+          <input id="p2pJoinInput" class="code-input" type="text" maxlength="8" placeholder="7K9M2" autocomplete="off" style="font-size:20px;text-align:center;letter-spacing:0.2em;padding:9px;">
+          <button id="p2pJoinBtn" class="btn btn-primary" type="button" style="padding:9px 14px;font-size:12px;justify-content:center;">Join Room</button>
         </div>
       </div>
 
       <div class="p2p-row" style="justify-content:space-between;margin-top:2px;">
         <button id="p2pDisconnectBtn" class="btn" type="button" style="display:none;padding:7px 12px;font-size:11px;color:#fecdd3;border-color:rgba(251,113,133,0.45);">Disconnect</button>
       </div>
+    </div>
+  </div>
+  <div id="bracketModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="Tournament Bracket">
+    <div class="modal-card" style="width:min(700px,96vw);">
+      <div class="modal-head">
+        <h2>🏆 8-Top Tournament Bracket</h2>
+        <button id="bracketCloseBtn" class="btn" type="button" style="padding:4px 9px;font-size:11px;">✕</button>
+      </div>
+      <div id="bracketSubtitle" style="font-size:11px;color:var(--muted);">Watch any finished or upcoming AI match live right from the bracket.</div>
+      <div id="bracketGrid" class="bracket-grid"></div>
     </div>
   </div>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
@@ -765,7 +807,13 @@
     { id: 'gale', name: 'Gale Lotus', short: 'Gale', character: 'Mina', type: 'Tempest', color: '#34d399', accent: '#d1fae5', skillName: 'Petal Tempest', skillDesc: 'Fires 5 spiraling razor petals', mods: { atk: 70, def: 70, stm: 90, wgt: 62 }, icon: 'spiral', strikeCd: 2.45 },
     { id: 'volt', name: 'Volt Jackal', short: 'Volt', character: 'Taro', type: 'Striker', color: '#facc15', accent: '#fef9c3', skillName: 'Tesla Arc', skillDesc: 'Chain-lightning beam zaps & interrupts', mods: { atk: 86, def: 66, stm: 70, wgt: 70 }, icon: 'bolt', strikeCd: 1.9 },
     { id: 'rook', name: 'Obsidian Rook', short: 'Rook', character: 'Bram', type: 'Sentinel', color: '#a78bfa', accent: '#ede9fe', skillName: 'Fortress Slam', skillDesc: 'Raises 4 bumper pillars around Rook', mods: { atk: 60, def: 84, stm: 62, wgt: 86 }, icon: 'rook', strikeCd: 2.95 },
-    { id: 'solaris', name: 'Solaris Crane', short: 'Solaris', character: 'Yuki', type: 'Tempest', color: '#fb923c', accent: '#ffedd5', skillName: 'Solar Mirage', skillDesc: 'Spawns decoy top that bursts on exit', mods: { atk: 74, def: 68, stm: 86, wgt: 64 }, icon: 'sun', strikeCd: 2.3 }
+    { id: 'solaris', name: 'Solaris Crane', short: 'Solaris', character: 'Yuki', type: 'Tempest', color: '#fb923c', accent: '#ffedd5', skillName: 'Solar Mirage', skillDesc: 'Spawns decoy top that bursts on exit', mods: { atk: 74, def: 68, stm: 86, wgt: 64 }, icon: 'sun', strikeCd: 2.3 },
+    { id: 'viper', name: 'Venom Hydra', short: 'Venom', character: 'Nyx', type: 'Striker', color: '#4ade80', accent: '#dcfce7', skillName: 'Venom Surge', skillDesc: 'Lunges & leaves burning acid pools', mods: { atk: 88, def: 60, stm: 76, wgt: 68 }, icon: 'flame', strikeCd: 2.05 },
+    { id: 'frost', name: 'Glacier Fang', short: 'Glacier', character: 'Cryo', type: 'Sentinel', color: '#67e8f9', accent: '#ecfeff', skillName: 'Glacial Spire', skillDesc: 'Raises 3 ice pillars & chills foe RPM', mods: { atk: 62, def: 82, stm: 72, wgt: 76 }, icon: 'shield', strikeCd: 2.75 },
+    { id: 'chrono', name: 'Chrono Moth', short: 'Chrono', character: 'Kai', type: 'Tempest', color: '#c084fc', accent: '#f3e8ff', skillName: 'Time Warp', skillDesc: 'Restores +20% RPM & slows rival', mods: { atk: 68, def: 72, stm: 88, wgt: 64 }, icon: 'spiral', strikeCd: 2.35 },
+    { id: 'drake', name: 'Crimson Drake', short: 'Drake', character: 'Zane', type: 'Striker', color: '#ef4444', accent: '#fee2e2', skillName: 'Crimson Fang', skillDesc: 'Blazing dash + heavy magma burst', mods: { atk: 94, def: 58, stm: 64, wgt: 76 }, icon: 'bolt', strikeCd: 1.95 },
+    { id: 'titan', name: 'Iron Titan', short: 'Titan', character: 'Gorn', type: 'Sentinel', color: '#94a3b8', accent: '#f1f5f9', skillName: 'Iron Meteor', skillDesc: 'Anchors & blasts shockwave knockback', mods: { atk: 68, def: 80, stm: 56, wgt: 88 }, icon: 'rook', strikeCd: 2.9 },
+    { id: 'prism', name: 'Prism Lynx', short: 'Prism', character: 'Lyra', type: 'Tempest', color: '#f472b6', accent: '#fce7f3', skillName: 'Prism Volley', skillDesc: 'Fires 6 fast crystal shards outward', mods: { atk: 76, def: 64, stm: 84, wgt: 68 }, icon: 'sun', strikeCd: 2.2 }
   ];
 
   const RINGS = [
@@ -774,7 +822,13 @@
     { id: 'turbine', name: 'Turbine', tag: 'STM', shape: 'turbine', bladeCount: 5, desc: '5 aero fins boost efficiency.', mods: { atk: 2, def: 2, stm: 12, wgt: 0 }, critBonus: 0.06 },
     { id: 'crossbow', name: 'Crossbow', tag: 'CRIT', shape: 'crossbow', bladeCount: 4, desc: '4 spikes for crit bursts.', mods: { atk: 20, def: -4, stm: -2, wgt: 2 }, critBonus: 0.24 },
     { id: 'halo', name: 'Halo', tag: 'SPIN', shape: 'halo', bladeCount: 12, desc: 'Smooth ring, max endurance.', mods: { atk: -6, def: 4, stm: 18, wgt: 0 }, critBonus: 0.04 },
-    { id: 'anvil', name: 'Anvil', tag: 'HVY', shape: 'anvil', bladeCount: 8, desc: 'Crushing mass, heavy drain.', mods: { atk: 6, def: 6, stm: -14, wgt: 18 }, critBonus: 0.08 }
+    { id: 'anvil', name: 'Anvil', tag: 'HVY', shape: 'anvil', bladeCount: 8, desc: 'Crushing mass, heavy drain.', mods: { atk: 6, def: 6, stm: -14, wgt: 18 }, critBonus: 0.08 },
+    { id: 'scythe', name: 'Scythe', tag: 'ATK', shape: 'sawtooth', bladeCount: 4, desc: '4 sweeping blades, high recoil.', mods: { atk: 18, def: -6, stm: 0, wgt: 4 }, critBonus: 0.2 },
+    { id: 'aegisring', name: 'Aegis Rim', tag: 'DEF', shape: 'bastion', bladeCount: 8, desc: 'Wide bumper armor wall.', mods: { atk: -4, def: 16, stm: -2, wgt: 6 }, critBonus: 0.03 },
+    { id: 'zephyr', name: 'Zephyr', tag: 'STM', shape: 'turbine', bladeCount: 7, desc: '7 light aero fins, low drag.', mods: { atk: 0, def: 0, stm: 16, wgt: 0 }, critBonus: 0.05 },
+    { id: 'viperring', name: 'Fang Ring', tag: 'CRIT', shape: 'crossbow', bladeCount: 5, desc: '5 needle tips for crit spikes.', mods: { atk: 14, def: -2, stm: 4, wgt: 0 }, critBonus: 0.26 },
+    { id: 'titanring', name: 'Colossus', tag: 'HVY', shape: 'anvil', bladeCount: 4, desc: 'Massive slabs, high knockback.', mods: { atk: 4, def: 8, stm: -12, wgt: 16 }, critBonus: 0.07 },
+    { id: 'mirage', name: 'Mirage', tag: 'BAL', shape: 'halo', bladeCount: 6, desc: 'Even weight in every stat.', mods: { atk: 4, def: 4, stm: 4, wgt: 4 }, critBonus: 0.1 }
   ];
 
   const DRIVERS = [
@@ -783,7 +837,13 @@
     { id: 'drift', name: 'Drift', tag: 'WEAVE', desc: 'Balanced weave resists KO.', mods: { atk: 0, def: 6, stm: 2, wgt: 4 }, orbitSpeed: 1.12, centerPull: 1.0, rpmDrain: 0.98, chaseBias: 0.62, strikeMult: 1.0 },
     { id: 'vortex', name: 'Vortex', tag: 'RUSH', desc: 'Erratic rush attacks.', mods: { atk: 14, def: -4, stm: -2, wgt: 4 }, orbitSpeed: 1.4, centerPull: 0.86, rpmDrain: 1.08, chaseBias: 1.08, strikeMult: 0.76 },
     { id: 'spike', name: 'Spike', tag: 'TANK', desc: 'Low orbit, iron stability.', mods: { atk: -12, def: 8, stm: 12, wgt: 4 }, orbitSpeed: 0.58, centerPull: 1.55, rpmDrain: 0.78, chaseBias: 0.28, strikeMult: 1.3 },
-    { id: 'surge', name: 'Surge', tag: 'BLITZ', desc: 'Rapid strike cooldown.', mods: { atk: 18, def: -4, stm: -6, wgt: 4 }, orbitSpeed: 1.65, centerPull: 0.76, rpmDrain: 1.2, chaseBias: 1.15, strikeMult: 0.68 }
+    { id: 'surge', name: 'Surge', tag: 'BLITZ', desc: 'Rapid strike cooldown.', mods: { atk: 18, def: -4, stm: -6, wgt: 4 }, orbitSpeed: 1.65, centerPull: 0.76, rpmDrain: 1.2, chaseBias: 1.15, strikeMult: 0.68 },
+    { id: 'claw', name: 'Claw', tag: 'RUSH', desc: 'Snappy angled pursuit orbits.', mods: { atk: 12, def: -2, stm: -2, wgt: 4 }, orbitSpeed: 1.48, centerPull: 0.84, rpmDrain: 1.1, chaseBias: 1.04, strikeMult: 0.8 },
+    { id: 'orbit', name: 'Orbit', tag: 'SPIN', desc: 'Smooth perimeter conservation.', mods: { atk: -4, def: 4, stm: 12, wgt: 0 }, orbitSpeed: 0.92, centerPull: 1.15, rpmDrain: 0.85, chaseBias: 0.45, strikeMult: 1.14 },
+    { id: 'glide', name: 'Glide', tag: 'HOLD', desc: 'Floaty center-holding tip.', mods: { atk: -6, def: 4, stm: 10, wgt: 4 }, orbitSpeed: 0.72, centerPull: 1.42, rpmDrain: 0.8, chaseBias: 0.32, strikeMult: 1.24 },
+    { id: 'quake', name: 'Quake', tag: 'TANK', desc: 'Heavy planted anchor stance.', mods: { atk: 0, def: 10, stm: -8, wgt: 10 }, orbitSpeed: 0.64, centerPull: 1.5, rpmDrain: 0.92, chaseBias: 0.4, strikeMult: 1.18 },
+    { id: 'lance', name: 'Lance', tag: 'BLITZ', desc: 'Aggressive straight-line dash.', mods: { atk: 16, def: -6, stm: -2, wgt: 4 }, orbitSpeed: 1.7, centerPull: 0.7, rpmDrain: 1.18, chaseBias: 1.2, strikeMult: 0.72 },
+    { id: 'pulse', name: 'Pulse', tag: 'WEAVE', desc: 'Steady balanced tempo.', mods: { atk: 2, def: 2, stm: 6, wgt: 2 }, orbitSpeed: 1.06, centerPull: 1.08, rpmDrain: 0.94, chaseBias: 0.56, strikeMult: 0.98 }
   ];
 
   // Balanced arena pockets (narrower for tense, longer matches)
@@ -797,16 +857,16 @@
   };
 
   const LAUNCH_STYLES = {
-    flat: { label: 'Flat', rpmMult: 1.1, speedMult: 1.0, skillStart: 22, desc: '+10% RPM · 1.0× launch speed · 22% Skill' },
-    bank: { label: 'Banked', rpmMult: 1.0, speedMult: 1.28, skillStart: 20, desc: '1.0× RPM · 1.28× whip speed · 20% Skill' },
-    flower: { label: 'Flower', rpmMult: 1.05, speedMult: 0.9, skillStart: 38, desc: '+5% RPM · 0.9× spiral speed · 38% Skill' }
+    flat: { label: 'Flat', rpmMult: 1.1, speedMult: 1.0, skillStart: 22, goodMin: 38, goodMax: 96, perfMin: 70, perfMax: 84, perfSkill: 25, perfSpeed: 1.0, perfNote: '+20% RPM & +25% Skill', desc: '+10% RPM · wider Good zone · 22% Skill' },
+    bank: { label: 'Banked', rpmMult: 1.0, speedMult: 1.28, skillStart: 20, goodMin: 52, goodMax: 92, perfMin: 72, perfMax: 82, perfSkill: 20, perfSpeed: 1.28, perfNote: '+20% RPM & huge dash!', desc: '1.28× whip speed · tight gold zone · huge dash' },
+    flower: { label: 'Flower', rpmMult: 1.05, speedMult: 0.9, skillStart: 38, goodMin: 30, goodMax: 88, perfMin: 58, perfMax: 72, perfSkill: 35, perfSpeed: 1.0, perfNote: '+20% RPM & +35% Skill!', desc: '38% Skill · shifted mid-bar gold zone' }
   };
 
   const TYPE_BEATS = { Striker: 'Tempest', Tempest: 'Sentinel', Sentinel: 'Striker' };
   const byId = (arr, id) => arr.find(x => x.id === id) || arr[0];
-  const CODE_C = { ember:'EMB', aegis:'AEG', gale:'GAL', volt:'VLT', rook:'ROK', solaris:'SOL' };
-  const CODE_R = { sawtooth:'SAW', bastion:'BAS', turbine:'TRB', crossbow:'XBW', halo:'HLO', anvil:'ANV' };
-  const CODE_D = { dart:'DRT', needle:'NDL', drift:'DRF', vortex:'VTX', spike:'SPK', surge:'SRG' };
+  const CODE_C = { ember:'EMB', aegis:'AEG', gale:'GAL', volt:'VLT', rook:'ROK', solaris:'SOL', frost:'FRS', viper:'VPR', chrono:'CHR', titan:'TTN', prism:'PRM', drake:'DRK' };
+  const CODE_R = { sawtooth:'SAW', bastion:'BAS', turbine:'TRB', crossbow:'XBW', halo:'HLO', anvil:'ANV', scythe:'SCY', aegisring:'SLD', zephyr:'ZPH', viperring:'FNG', titanring:'COL', mirage:'MRG' };
+  const CODE_D = { dart:'DRT', needle:'NDL', drift:'DRF', vortex:'VTX', spike:'SPK', surge:'SRG', claw:'CLW', orbit:'ORB', glide:'GLD', quake:'QKE', lance:'LNC', pulse:'PLS' };
   const REV = m => Object.fromEntries(Object.entries(m).map(([k, v]) => [v, k]));
   const RC_C = REV(CODE_C), RC_R = REV(CODE_R), RC_D = REV(CODE_D);
   function encodeBuild(b) { return `${CODE_C[b.crest] || 'EMB'}-${CODE_R[b.ring] || 'SAW'}-${CODE_D[b.driver] || 'DRT'}-${b.spin || 'CW'}`; }
@@ -824,7 +884,7 @@
       const raw = localStorage.getItem('vortex_duel_v3');
       if (raw) return JSON.parse(raw);
     } catch (e) {}
-    return { w: 0, l: 0, streak: 0, cups: 0, kos: {}, presets: [null, null, null] };
+    return { w: 0, l: 0, streak: 0, cups: 0, kos: {}, presets: [null, null, null], haptics: true };
   }
   function writeSave(s) {
     try { localStorage.setItem('vortex_duel_v3', JSON.stringify(s)); } catch (e) {}
@@ -1067,7 +1127,7 @@
     phase: 'idle', prevPhase: 'fighting',
     timer: 45, hitstop: 0, shake: 0, cutinTimer: 0,
     launchPos: 10, launchDir: 1,
-    autoStrike: true, autoSkill: false, launchAim: 0, koQueue: null, koTimer: 0, fragments: [],
+    autoStrike: true, autoSkill: false, watchMode: false, launchAim: 0, koQueue: null, koTimer: 0, fragments: [], bracket: null, spectateMatch: null, watchLaunchTimer: 0,
     particles: [], rings: [], floaters: [], hazards: [], projectiles: [], pillars: [], decoys: [],
     trails: {},
     clashCooldowns: {},
@@ -1222,6 +1282,86 @@
         ctx.strokeRect(-radius * 0.18, -radius * 0.6, radius * 0.36, radius * 0.22);
         ctx.restore();
       }
+    } else if (crest.id === 'viper') {
+      // Venom Hydra: 3 coiled twin-fang blades
+      for (let i = 0; i < 3; i++) {
+        ctx.save(); ctx.rotate((i * Math.PI * 2) / 3);
+        ctx.beginPath();
+        ctx.moveTo(-radius * 0.14, -radius * 0.2);
+        ctx.quadraticCurveTo(radius * 0.38, -radius * 0.3, radius * 0.26, -radius * 0.62);
+        ctx.lineTo(radius * 0.06, -radius * 0.44);
+        ctx.lineTo(0, -radius * 0.64);
+        ctx.quadraticCurveTo(-radius * 0.18, -radius * 0.46, -radius * 0.14, -radius * 0.2);
+        ctx.closePath(); ctx.fill(); ctx.lineWidth = 1; ctx.stroke(); ctx.restore();
+      }
+    } else if (crest.id === 'frost') {
+      // Glacier Fang: 6 sharp crystalline ice spears
+      for (let i = 0; i < 6; i++) {
+        ctx.save(); ctx.rotate((i * Math.PI) / 3);
+        ctx.beginPath();
+        ctx.moveTo(0, -radius * 0.66);
+        ctx.lineTo(radius * 0.1, -radius * 0.42);
+        ctx.lineTo(radius * 0.04, -radius * 0.22);
+        ctx.lineTo(-radius * 0.04, -radius * 0.22);
+        ctx.lineTo(-radius * 0.1, -radius * 0.42);
+        ctx.closePath(); ctx.fill();
+        ctx.beginPath();
+        ctx.moveTo(0, -radius * 0.48); ctx.lineTo(radius * 0.14, -radius * 0.38);
+        ctx.moveTo(0, -radius * 0.48); ctx.lineTo(-radius * 0.14, -radius * 0.38);
+        ctx.strokeStyle = crest.accent; ctx.lineWidth = 1.4; ctx.stroke();
+        ctx.restore();
+      }
+    } else if (crest.id === 'chrono') {
+      // Chrono Moth: 4 crescent wings + clock notches
+      for (let i = 0; i < 4; i++) {
+        ctx.save(); ctx.rotate((i * Math.PI) / 2);
+        ctx.beginPath();
+        ctx.moveTo(0, -radius * 0.24);
+        ctx.bezierCurveTo(radius * 0.34, -radius * 0.34, radius * 0.36, -radius * 0.56, 0, -radius * 0.62);
+        ctx.bezierCurveTo(-radius * 0.36, -radius * 0.56, -radius * 0.34, -radius * 0.34, 0, -radius * 0.24);
+        ctx.closePath(); ctx.fill();
+        ctx.fillStyle = crest.accent;
+        ctx.fillRect(-radius * 0.03, -radius * 0.56, radius * 0.06, radius * 0.12);
+        ctx.restore();
+      }
+    } else if (crest.id === 'drake') {
+      // Crimson Drake: 3 horned dragon claws
+      for (let i = 0; i < 3; i++) {
+        ctx.save(); ctx.rotate((i * Math.PI * 2) / 3);
+        ctx.beginPath();
+        ctx.moveTo(-radius * 0.22, -radius * 0.22);
+        ctx.lineTo(-radius * 0.08, -radius * 0.64);
+        ctx.lineTo(radius * 0.08, -radius * 0.48);
+        ctx.lineTo(radius * 0.26, -radius * 0.6);
+        ctx.lineTo(radius * 0.18, -radius * 0.24);
+        ctx.closePath(); ctx.fill(); ctx.lineWidth = 1.1; ctx.stroke(); ctx.restore();
+      }
+    } else if (crest.id === 'titan') {
+      // Iron Titan: 6 interlocking heavy hex armor plates
+      for (let i = 0; i < 6; i++) {
+        ctx.save(); ctx.rotate((i * Math.PI) / 3);
+        ctx.beginPath();
+        ctx.moveTo(-radius * 0.14, -radius * 0.28);
+        ctx.lineTo(-radius * 0.2, -radius * 0.58);
+        ctx.lineTo(radius * 0.2, -radius * 0.58);
+        ctx.lineTo(radius * 0.14, -radius * 0.28);
+        ctx.closePath(); ctx.fill();
+        ctx.strokeStyle = crest.accent; ctx.lineWidth = 1.4; ctx.stroke();
+        ctx.restore();
+      }
+    } else if (crest.id === 'prism') {
+      // Prism Lynx: 4 faceted diamond crystal shards
+      for (let i = 0; i < 4; i++) {
+        ctx.save(); ctx.rotate((i * Math.PI) / 2 + Math.PI / 4);
+        ctx.beginPath();
+        ctx.moveTo(0, -radius * 0.65);
+        ctx.lineTo(radius * 0.18, -radius * 0.42);
+        ctx.lineTo(0, -radius * 0.2);
+        ctx.lineTo(-radius * 0.18, -radius * 0.42);
+        ctx.closePath(); ctx.fill();
+        ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.1; ctx.stroke();
+        ctx.restore();
+      }
     } else {
       // Solaris: 8 alternating sun-rays
       for (let i = 0; i < 8; i++) {
@@ -1243,6 +1383,11 @@
 
   // --- GARAGE UI ---
   let toastTimer = null;
+  function haptic(pattern) {
+    if (state.save && state.save.haptics === false) return;
+    if (navigator.vibrate) { try { navigator.vibrate(pattern); } catch (e) {} }
+  }
+
   function showToast(msg) {
     const t = $('toast');
     if (!t) return;
@@ -1306,88 +1451,203 @@
     if (hint) hint.style.display = show ? 'none' : 'block';
   }
 
-  // --- SERVERLESS WEBRTC P2P MULTIPLAYER ---
-  const P2P = {
-    pc: null, dc: null, role: null, connected: false,
-    pingTimer: null, lastPingSent: 0, pingMs: null, snapAccum: 0,
-    hostReady: null, guestReady: null, localLaunched: false, lastBuildSig: '', localReady: false, remoteReady: false,
-    iceServers: [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302'] }],
+// Compact pure-JS QR Code SVG generator (Byte mode, ECC Level L, Versions 1-20)
+const QRGen = (() => {
+  const GF_EXP = new Uint8Array(512), GF_LOG = new Uint8Array(256);
+  let x = 1;
+  for (let i = 0; i < 255; i++) { GF_EXP[i] = x; GF_LOG[x] = i; x <<= 1; if (x & 256) x ^= 285; }
+  for (let i = 255; i < 512; i++) GF_EXP[i] = GF_EXP[i - 255];
+  const gMul = (a, b) => (a && b) ? GF_EXP[GF_LOG[a] + GF_LOG[b]] : 0;
 
-    b64urlEncode(bytes) {
-      let s = '';
-      for (let i = 0; i < bytes.length; i++) s += String.fromCharCode(bytes[i]);
-      return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-    },
-    b64urlDecode(str) {
-      const pad = '='.repeat((4 - (str.length % 4)) % 4);
-      const bin = atob(str.replace(/-/g, '+').replace(/_/g, '/') + pad);
-      const bytes = new Uint8Array(bin.length);
-      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-      return bytes;
-    },
-    async encodeSDP(desc) {
-      const raw = new TextEncoder().encode(JSON.stringify({ t: desc.type, s: desc.sdp }));
-      if (typeof CompressionStream !== 'undefined') {
-        try {
-          const cs = new CompressionStream('deflate-raw');
-          const w = cs.writable.getWriter();
-          w.write(raw); w.close();
-          const buf = await new Response(cs.readable).arrayBuffer();
-          return 'VD1:' + this.b64urlEncode(new Uint8Array(buf));
-        } catch (e) {}
+  function rsGen(ecLen) {
+    let g = [1];
+    for (let i = 0; i < ecLen; i++) {
+      const next = new Array(g.length + 1).fill(0);
+      for (let j = 0; j < g.length; j++) { next[j] ^= g[j]; next[j + 1] ^= gMul(g[j], GF_EXP[i]); }
+      g = next;
+    }
+    return g;
+  }
+  function rsEncode(data, ecLen) {
+    const gen = rsGen(ecLen), res = new Uint8Array(data.length + ecLen);
+    res.set(data);
+    for (let i = 0; i < data.length; i++) {
+      const f = res[i];
+      if (!f) continue;
+      for (let j = 0; j < gen.length; j++) res[i + j] ^= gMul(gen[j], f);
+    }
+    return res.slice(data.length);
+  }
+
+  // [totalCodewords, ecPerBlock, g1Blocks, g1Data, g2Blocks, g2Data] for ECC L, v1..v20
+  const VER_INFO = [
+    null,
+    [26,7,1,19,0,0],[44,10,1,34,0,0],[70,15,1,55,0,0],[100,20,1,80,0,0],[134,26,1,108,0,0],
+    [172,18,2,68,0,0],[196,20,2,78,0,0],[242,24,2,97,0,0],[292,30,2,116,0,0],[346,18,2,68,2,69],
+    [404,20,4,81,0,0],[466,24,2,92,2,93],[532,26,4,107,0,0],[581,30,3,115,1,116],[655,22,5,87,1,88],
+    [733,24,5,98,1,99],[815,28,1,107,5,108],[901,30,5,120,1,121],[991,28,3,113,4,114],[1085,28,3,107,5,108]
+  ];
+  const ALIGN = [
+    null,[],[6,18],[6,22],[6,26],[6,30],[6,34],[6,22,38],[6,24,42],[6,26,46],[6,28,50],
+    [6,30,54],[6,32,58],[6,34,62],[6,26,46,66],[6,26,48,70],[6,26,50,74],[6,30,54,78],[6,30,56,82],[6,30,58,86],[6,34,62,90]
+  ];
+  const BCH_FMT_L = [0x77c4,0x72f3,0x7daa,0x789d,0x662f,0x6318,0x6c41,0x6976];
+  function verBits(v) {
+    let d = v << 12;
+    for (let i = 17; i >= 12; i--) if ((d >> i) & 1) d ^= 0x1f25 << (i - 12);
+    return (v << 12) | d;
+  }
+
+  function makeMatrix(text) {
+    const bytes = new TextEncoder().encode(text);
+    let ver = 1;
+    while (ver <= 20) {
+      const vi = VER_INFO[ver];
+      const cap = vi[2] * vi[3] + vi[4] * vi[5];
+      const hdr = ver < 10 ? 2 : 3;
+      if (bytes.length + hdr <= cap) break;
+      ver++;
+    }
+    if (ver > 20) return null;
+    const vi = VER_INFO[ver], dataCap = vi[2] * vi[3] + vi[4] * vi[5];
+    const bits = [];
+    const pushBits = (val, n) => { for (let i = n - 1; i >= 0; i--) bits.push((val >> i) & 1); };
+    pushBits(4, 4); // byte mode
+    pushBits(bytes.length, ver < 10 ? 8 : 16);
+    for (const b of bytes) pushBits(b, 8);
+    pushBits(0, Math.min(4, dataCap * 8 - bits.length));
+    while (bits.length % 8) bits.push(0);
+    const data = [];
+    for (let i = 0; i < bits.length; i += 8) {
+      let v = 0; for (let j = 0; j < 8; j++) v = (v << 1) | bits[i + j]; data.push(v);
+    }
+    let pad = 0xec;
+    while (data.length < dataCap) { data.push(pad); pad = pad === 0xec ? 0x11 : 0xec; }
+
+    const blocks = [], ecs = [];
+    let pos = 0;
+    for (let i = 0; i < vi[2]; i++) { const b = new Uint8Array(data.slice(pos, pos + vi[3])); pos += vi[3]; blocks.push(b); ecs.push(rsEncode(b, vi[1])); }
+    for (let i = 0; i < vi[4]; i++) { const b = new Uint8Array(data.slice(pos, pos + vi[5])); pos += vi[5]; blocks.push(b); ecs.push(rsEncode(b, vi[1])); }
+
+    const stream = [];
+    const maxD = Math.max(...blocks.map(b => b.length));
+    for (let i = 0; i < maxD; i++) for (const b of blocks) if (i < b.length) stream.push(b[i]);
+    for (let i = 0; i < vi[1]; i++) for (const e of ecs) stream.push(e[i]);
+
+    const size = 17 + ver * 4;
+    const mat = Array.from({ length: size }, () => new Int8Array(size).fill(-1));
+    const func = Array.from({ length: size }, () => new Uint8Array(size));
+    const set = (r, c, v, isF = 0) => { mat[r][c] = v ? 1 : 0; if (isF) func[r][c] = 1; };
+
+    const finder = (r0, c0) => {
+      for (let r = -1; r <= 7; r++) for (let c = -1; c <= 7; c++) {
+        const rr = r0 + r, cc = c0 + c;
+        if (rr < 0 || cc < 0 || rr >= size || cc >= size) continue;
+        const on = (r >= 0 && r <= 6 && c >= 0 && c <= 6) && (r === 0 || r === 6 || c === 0 || c === 6 || (r >= 2 && r <= 4 && c >= 2 && c <= 4));
+        set(rr, cc, on ? 1 : 0, 1);
       }
-      return 'VD0:' + this.b64urlEncode(raw);
-    },
-    async decodeSDP(code) {
-      const clean = (code || '').trim();
-      if (!clean) throw new Error('Empty code');
-      let bytes;
-      if (clean.startsWith('VD1:')) {
-        if (typeof DecompressionStream === 'undefined') throw new Error('Compression not supported in this browser');
-        const ds = new DecompressionStream('deflate-raw');
-        const w = ds.writable.getWriter();
-        w.write(this.b64urlDecode(clean.slice(4))); w.close();
-        bytes = new Uint8Array(await new Response(ds.readable).arrayBuffer());
-      } else if (clean.startsWith('VD0:')) {
-        bytes = this.b64urlDecode(clean.slice(4));
-      } else {
-        throw new Error('Invalid room code format');
+    };
+    finder(0, 0); finder(0, size - 7); finder(size - 7, 0);
+    for (let i = 8; i < size - 8; i++) { set(6, i, i % 2 === 0, 1); set(i, 6, i % 2 === 0, 1); }
+    const al = ALIGN[ver];
+    for (const r of al) for (const c of al) {
+      if ((r === 6 && c === 6) || (r === 6 && c === size - 7) || (r === size - 7 && c === 6)) continue;
+      for (let dr = -2; dr <= 2; dr++) for (let dc = -2; dc <= 2; dc++) {
+        const on = Math.abs(dr) === 2 || Math.abs(dc) === 2 || (dr === 0 && dc === 0);
+        set(r + dr, c + dc, on ? 1 : 0, 1);
       }
-      const obj = JSON.parse(new TextDecoder().decode(bytes));
-      if (!obj.t || !obj.s) throw new Error('Corrupt room code');
-      return new RTCSessionDescription({ type: obj.t, sdp: obj.s });
-    },
-    waitForIce(pc, timeoutMs = 2600) {
-      if (pc.iceGatheringState === 'complete') return Promise.resolve();
-      return new Promise(resolve => {
-        const timer = setTimeout(() => { pc.removeEventListener('icegatheringstatechange', onChange); resolve(); }, timeoutMs);
-        function onChange() {
-          if (pc.iceGatheringState === 'complete') {
-            clearTimeout(timer);
-            pc.removeEventListener('icegatheringstatechange', onChange);
-            resolve();
-          }
+    }
+    set(size - 8, 8, 1, 1);
+    for (let i = 0; i < 9; i++) { func[8][i] = 1; func[i][8] = 1; }
+    for (let i = 0; i < 8; i++) { func[8][size - 1 - i] = 1; func[size - 1 - i][8] = 1; }
+    if (ver >= 7) {
+      const vb = verBits(ver);
+      for (let i = 0; i < 18; i++) {
+        const b = (vb >> i) & 1;
+        set(Math.floor(i / 3), size - 11 + (i % 3), b, 1);
+        set(size - 11 + (i % 3), Math.floor(i / 3), b, 1);
+      }
+    }
+
+    let bi = 0, dir = -1, row = size - 1;
+    for (let col = size - 1; col > 0; col -= 2) {
+      if (col === 6) col--;
+      for (let step = 0; step < size; step++) {
+        const r = dir === -1 ? size - 1 - step : step;
+        for (let dx = 0; dx < 2; dx++) {
+          const c = col - dx;
+          if (func[r][c]) continue;
+          const byte = stream[bi >> 3] || 0;
+          const bit = (byte >> (7 - (bi & 7))) & 1;
+          mat[r][c] = bit ^ ((r + c) % 2 === 0 ? 1 : 0); // mask 0
+          bi++;
         }
-        pc.addEventListener('icegatheringstatechange', onChange);
-      });
+      }
+      dir = -dir;
+    }
+
+    // Format info for ECC L, mask 0
+    const fb = BCH_FMT_L[0];
+    for (let i = 0; i < 15; i++) {
+      const b = (fb >> i) & 1;
+      if (i < 6) set(i, 8, b, 1);
+      else if (i < 8) set(i + 1, 8, b, 1);
+      else set(size - 15 + i, 8, b, 1);
+      if (i < 8) set(8, size - 1 - i, b, 1);
+      else if (i < 9) set(8, 15 - i, b, 1);
+      else set(8, 14 - i, b, 1);
+    }
+    return mat;
+  }
+
+  return function toSVG(text) {
+    const mat = makeMatrix(text);
+    if (!mat) return '';
+    const n = mat.length, quiet = 2, total = n + quiet * 2;
+    let d = '';
+    for (let r = 0; r < n; r++) {
+      for (let c = 0; c < n; c++) {
+        if (mat[r][c] === 1) d += `M${c + quiet},${r + quiet}h1v1h-1z`;
+      }
+    }
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${total} ${total}" shape-rendering="crispEdges"><rect width="${total}" height="${total}" fill="#fff"/><path d="${d}" fill="#0a0e1c"/></svg>`;
+  };
+})();
+
+  // --- PEERJS CLOUD P2P MULTIPLAYER (SHORT ROOM CODES) ---
+  const P2P = {
+    peer: null, conn: null, role: null, roomCode: '', connected: false,
+    pingTimer: null, lastPingSent: 0, pingMs: null, snapAccum: 0,
+    hostReady: null, guestReady: null, localLaunched: false, lastBuildSig: '',
+    localReady: false, remoteReady: false, p2pMode: 'duel',
+
+    genCode() {
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      let out = '';
+      for (let i = 0; i < 5; i++) out += chars[Math.floor(Math.random() * chars.length)];
+      return out;
+    },
+    peerId(code) { return 'bt-room-' + code.toUpperCase().replace(/[^A-Z0-9]/g, ''); },
+    shareUrl(code) {
+      const base = location.href.split('?')[0].split('#')[0];
+      return `${base}?room=${encodeURIComponent(code)}`;
     },
     updateUI() {
       const hDot = $('p2pDot'), mDot = $('p2pModalDot'), sTxt = $('p2pStatusText'), pTxt = $('p2pPingText');
       const dBtn = $('p2pDisconnectBtn');
-      const modeCls = this.connected ? 'online' : (this.pc ? 'wait' : '');
+      const modeCls = this.connected ? 'online' : (this.peer ? 'wait' : '');
       if (hDot) hDot.className = 'p2p-dot ' + modeCls;
       if (mDot) mDot.className = 'p2p-dot ' + modeCls;
-      if (sTxt) sTxt.textContent = this.connected ? `Connected (${this.role === 'host' ? 'Host' : 'Guest'})` : (this.pc ? 'Waiting for peer…' : 'Offline · Serverless WebRTC');
+      if (sTxt) sTxt.textContent = this.connected
+        ? `Connected (${this.role === 'host' ? 'Host' : 'Guest'} · ${this.roomCode})`
+        : (this.peer ? `Waiting in room ${this.roomCode || '…'}` : 'Offline · PeerJS Cloud');
       if (pTxt) pTxt.textContent = this.connected && this.pingMs !== null ? `${this.pingMs} ms` : '';
-      if (dBtn) dBtn.style.display = this.pc ? 'inline-flex' : 'none';
+      if (dBtn) dBtn.style.display = this.peer ? 'inline-flex' : 'none';
       const goBtn = $('goBattleBtn');
       if (goBtn) {
         if (this.connected) {
-          if (this.localReady) {
-            goBtn.textContent = this.remoteReady ? 'Starting Duel…' : '✓ Ready (Waiting…)';
-          } else {
-            goBtn.textContent = this.remoteReady ? 'Ready (Opponent Ready!)' : 'Ready';
-          }
+          if (this.localReady) goBtn.textContent = this.remoteReady ? 'Starting Duel…' : '✓ Ready (Waiting…)';
+          else goBtn.textContent = this.remoteReady ? 'Ready (Opponent Ready!)' : 'Ready';
           goBtn.classList.toggle('btn-primary', !this.localReady);
         } else {
           goBtn.textContent = 'Enter Arena →';
@@ -1397,43 +1657,41 @@
       const rnBtn = $('resultNextBtn');
       if (rnBtn && this.connected && state.format === 'p2p' && state.phase === 'round_end') {
         const base = rnBtn.dataset.baseLabel || 'Next Round';
-        if (this.localReady) {
-          rnBtn.textContent = this.remoteReady ? 'Starting…' : `✓ ${base} (Waiting…)`;
-        } else {
-          rnBtn.textContent = this.remoteReady ? `${base} (Opponent Ready!)` : base;
-        }
+        if (this.localReady) rnBtn.textContent = this.remoteReady ? 'Starting…' : `✓ ${base} (Waiting…)`;
+        else rnBtn.textContent = this.remoteReady ? `${base} (Opponent Ready!)` : base;
         rnBtn.classList.toggle('btn-primary', !this.localReady);
       }
     },
-    bindChannel(dc) {
-      this.dc = dc;
-      dc.onopen = () => {
+    bindConn(conn) {
+      this.conn = conn;
+      conn.on('open', () => {
         this.connected = true;
         this.lastBuildSig = '';
         this.localReady = false; this.remoteReady = false;
         this.updateUI();
         if ($('p2pModal')) $('p2pModal').classList.remove('active');
-        showToast(`P2P Connected as ${this.role === 'host' ? 'Host' : 'Guest'}!`);
-        this.sendBuild();
+        showToast(`P2P Connected (${this.roomCode})!`);
+        this.sendBuild(true);
+        if (this.role === 'host') this.send({ type: 'p2p_mode', mode: this.p2pMode });
         if (this.pingTimer) clearInterval(this.pingTimer);
         this.pingTimer = setInterval(() => {
           if (this.connected) { this.lastPingSent = performance.now(); this.send({ type: 'ping' }); }
         }, 2000);
-      };
-      dc.onclose = () => {
+      });
+      conn.on('close', () => {
         if (this.connected) showToast('Opponent disconnected');
         this.disconnect(true);
-      };
-      dc.onerror = () => { showToast('P2P connection error'); };
-      dc.onmessage = ev => {
-        let msg;
-        try { msg = JSON.parse(ev.data); } catch (e) { return; }
-        this.handleMessage(msg);
-      };
+      });
+      conn.on('error', () => showToast('P2P connection error'));
+      conn.on('data', data => {
+        let msg = data;
+        if (typeof data === 'string') { try { msg = JSON.parse(data); } catch (e) { return; } }
+        if (msg && msg.type) this.handleMessage(msg);
+      });
     },
     send(msg) {
-      if (this.dc && this.dc.readyState === 'open') {
-        try { this.dc.send(JSON.stringify(msg)); } catch (e) {}
+      if (this.conn && this.conn.open) {
+        try { this.conn.send(msg); } catch (e) {}
       }
     },
     sendBuild(force = false) {
@@ -1449,98 +1707,103 @@
       this.lastBuildSig = sig;
       this.send(payload);
     },
-    async createOffer() {
+    hostRoom() {
+      if (typeof Peer === 'undefined') {
+        showToast('PeerJS unavailable — check your internet connection');
+        return;
+      }
       this.disconnect(true);
       this.role = 'host';
-      this.pc = new RTCPeerConnection({ iceServers: this.iceServers });
-      this.pc.onconnectionstatechange = () => {
-        if (this.pc && ['failed', 'disconnected', 'closed'].includes(this.pc.connectionState)) this.disconnect(false);
-      };
-      const dc = this.pc.createDataChannel('vortex', { ordered: true });
-      this.bindChannel(dc);
-      const offer = await this.pc.createOffer();
-      await this.pc.setLocalDescription(offer);
-      await this.waitForIce(this.pc);
-      this.updateUI();
-      return this.encodeSDP(this.pc.localDescription);
-    },
-    async acceptAnswer(code) {
-      if (!this.pc || this.role !== 'host') throw new Error('Create a room offer first');
-      const desc = await this.decodeSDP(code);
-      await this.pc.setRemoteDescription(desc);
+      this.roomCode = this.genCode();
+      $('p2pRoomCode').textContent = this.roomCode;
+      const qr = QRGen(this.shareUrl(this.roomCode));
+      if (qr) { $('p2pHostQR').innerHTML = qr; $('p2pHostQR').classList.add('show'); }
+      this.peer = new Peer(this.peerId(this.roomCode));
+      this.peer.on('open', () => { this.updateUI(); showToast(`Room ${this.roomCode} ready!`); });
+      this.peer.on('connection', conn => {
+        if (this.connected) { conn.close(); return; }
+        this.bindConn(conn);
+      });
+      this.peer.on('error', err => {
+        if (err && err.type === 'unavailable-id') { this.hostRoom(); return; }
+        showToast('Room error: ' + (err.type || err.message || 'offline'));
+      });
       this.updateUI();
     },
-    async createAnswer(offerCode) {
+    joinRoom(code) {
+      if (typeof Peer === 'undefined') {
+        showToast('PeerJS unavailable — check your internet connection');
+        return;
+      }
+      const clean = (code || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
+      if (clean.length < 4) { showToast('Enter the 5-letter room code'); return; }
       this.disconnect(true);
       this.role = 'guest';
-      this.pc = new RTCPeerConnection({ iceServers: this.iceServers });
-      this.pc.onconnectionstatechange = () => {
-        if (this.pc && ['failed', 'disconnected', 'closed'].includes(this.pc.connectionState)) this.disconnect(false);
-      };
-      this.pc.ondatachannel = ev => this.bindChannel(ev.channel);
-      const offerDesc = await this.decodeSDP(offerCode);
-      await this.pc.setRemoteDescription(offerDesc);
-      const answer = await this.pc.createAnswer();
-      await this.pc.setLocalDescription(answer);
-      await this.waitForIce(this.pc);
+      this.roomCode = clean;
+      this.peer = new Peer();
+      this.peer.on('open', () => {
+        const conn = this.peer.connect(this.peerId(clean), { reliable: true });
+        this.bindConn(conn);
+        showToast(`Joining room ${clean}…`);
+      });
+      this.peer.on('error', err => {
+        showToast(err && err.type === 'peer-unavailable' ? `Room ${clean} not found` : 'Connection error: ' + (err.type || 'offline'));
+        this.disconnect(true);
+      });
       this.updateUI();
-      return this.encodeSDP(this.pc.localDescription);
     },
     disconnect(silent = false) {
       if (this.pingTimer) { clearInterval(this.pingTimer); this.pingTimer = null; }
-      if (this.dc) { try { this.dc.close(); } catch (e) {} this.dc = null; }
-      if (this.pc) { try { this.pc.close(); } catch (e) {} this.pc = null; }
+      if (this.conn) { try { this.conn.close(); } catch (e) {} this.conn = null; }
+      if (this.peer) { try { this.peer.destroy(); } catch (e) {} this.peer = null; }
       const wasConnected = this.connected;
-      this.connected = false; this.role = null; this.pingMs = null;
-      this.hostReady = null; this.guestReady = null; this.localLaunched = false; this.lastBuildSig = ''; this.localReady = false; this.remoteReady = false;
+      this.connected = false; this.role = null; this.pingMs = null; this.roomCode = '';
+      this.hostReady = null; this.guestReady = null; this.localLaunched = false; this.lastBuildSig = '';
+      this.localReady = false; this.remoteReady = false;
       if ($('p2pLaunchState')) $('p2pLaunchState').style.display = 'none';
+      if ($('p2pRoomCode')) $('p2pRoomCode').textContent = '·····';
+      if ($('p2pHostQR')) $('p2pHostQR').classList.remove('show');
       if (state.format === 'p2p') state.format = 'bo3';
       this.updateUI();
       if (wasConnected && !silent) showToast('Disconnected from P2P room');
     },
     startDuel(roundNum = 1, hWins = 0, gWins = 0) {
       if (!this.connected || this.role !== 'host') return;
-      state.format = 'p2p';
-      state.simSpeed = 1;
-      $('speedBtn').textContent = '1x Speed';
-      $('speedBtn').classList.remove('active');
+      state.format = 'p2p'; state.simSpeed = 1;
+      $('speedBtn').textContent = '1x Speed'; $('speedBtn').classList.remove('active');
       state.round = roundNum; state.pWins = hWins; state.rWins = gWins;
-      this.hostReady = null; this.guestReady = null; this.localLaunched = false; this.localReady = false; this.remoteReady = false;
-      this.updateUI();
+      this.hostReady = null; this.guestReady = null; this.localLaunched = false;
+      this.localReady = false; this.remoteReady = false; this.updateUI();
+      if (this.p2pMode === 'relay' && roundNum === 1) {
+        state.pTeam = buildPlayerTeam(); state.rTeam = [randomBuild(), randomBuild(), randomBuild()];
+        state.pIdx = 0; state.rIdx = 0;
+        state.playerBuild = { ...state.pTeam[0] }; state.rivalBuild = { ...state.rTeam[0] };
+      }
       this.send({
-        type: 'start_match',
-        arenaKey: state.arenaKey,
-        hostBuild: state.playerBuild,
-        guestBuild: state.rivalBuild,
-        round: roundNum, hWins, gWins
+        type: 'start_match', p2pMode: this.p2pMode, arenaKey: state.arenaKey,
+        hostBuild: state.playerBuild, guestBuild: state.rivalBuild,
+        hostTeam: this.p2pMode === 'relay' ? state.pTeam : undefined,
+        guestTeam: this.p2pMode === 'relay' ? state.rTeam : undefined,
+        hIdx: state.pIdx, gIdx: state.rIdx, round: roundNum, hWins, gWins
       });
       $('p2pModal').classList.remove('active');
       state.view = 'battle';
-      $('garageView').classList.remove('active');
-      $('battleView').classList.add('active');
-      $('navGarage').classList.remove('active');
-      $('navBattle').classList.add('active');
+      $('garageView').classList.remove('active'); $('battleView').classList.add('active');
+      $('navGarage').classList.remove('active'); $('navBattle').classList.add('active');
       $('pauseBtn').style.display = 'none';
-      resizeAll();
-      prepareRound();
+      resizeAll(); prepareRound();
     },
     applyLaunchToFighter(f, side, launchInfo) {
       const ls = LAUNCH_STYLES[launchInfo.style] || LAUNCH_STYLES.flat;
       const pBoost = launchInfo.quality === 'perfect' ? 1.2 : (launchInfo.quality === 'good' ? 1.1 : 0.92);
       const aimRad = (launchInfo.aim || 0) * Math.PI / 180;
-      f.rpm = Math.round(100 * ls.rpmMult * pBoost);
-      f.maxRpm = f.rpm;
-      f.skill = ls.skillStart;
-      const speed = 245 * ls.speedMult * pBoost;
-      const baseAng = side === 'left' ? 0 : Math.PI;
-      const finalAng = baseAng + aimRad;
-      f.vx = Math.cos(finalAng) * speed;
-      f.vy = Math.sin(finalAng) * speed;
+      f.rpm = Math.round(100 * ls.rpmMult * pBoost); f.maxRpm = f.rpm; f.skill = ls.skillStart;
+      const speed = 245 * ls.speedMult * pBoost * (launchInfo.quality === 'perfect' ? ls.perfSpeed : 1.0);
+      const finalAng = (side === 'left' ? 0 : Math.PI) + aimRad;
+      f.vx = Math.cos(finalAng) * speed; f.vy = Math.sin(finalAng) * speed;
       if (launchInfo.quality === 'perfect') {
-        f.skill = Math.min(100, f.skill + 25);
-        f.strikeCd = 0;
-        spawnBurst(f.x, f.y, '#fbbf24', 20, 230);
-        spawnRing(f.x, f.y, '#fbbf24', 82);
+        f.skill = Math.min(100, f.skill + ls.perfSkill); f.strikeCd = 0;
+        spawnBurst(f.x, f.y, '#fbbf24', 20, 230); spawnRing(f.x, f.y, '#fbbf24', 82);
         spawnFloater(f.x, f.y - 26, 'PERFECT!', '#fbbf24', 15);
       } else if (launchInfo.quality === 'good') {
         spawnFloater(f.x, f.y - 26, 'GOOD!', '#38bdf8', 13);
@@ -1553,13 +1816,11 @@
       const h = this.hostReady, g = this.guestReady;
       this.hostReady = null; this.guestReady = null; this.localLaunched = false;
       this.send({ type: 'go_fight', hostLaunch: h, guestLaunch: g });
-      const pF = state.fighters.find(f => f.key === 'p');
-      const rF = state.fighters.find(f => f.key === 'r1');
+      const pF = state.fighters.find(f => f.key === 'p'), rF = state.fighters.find(f => f.key === 'r1');
       if (pF) { pF.build = h.build; pF.stats = computeStats(h.build); this.applyLaunchToFighter(pF, 'left', h); }
       if (rF) { rF.build = g.build; rF.stats = computeStats(g.build); this.applyLaunchToFighter(rF, 'right', g); }
       SFX.unlock(); SFX.startHum(); SFX.launch(h.quality === 'perfect');
-      state.phase = 'fighting';
-      setLaunchDockVisible(false);
+      state.phase = 'fighting'; setLaunchDockVisible(false);
       if ($('p2pLaunchState')) $('p2pLaunchState').style.display = 'none';
     },
     sendSnapshot() {
@@ -1569,7 +1830,7 @@
         key: f.key, x: r1(f.x), y: r1(f.y), vx: r1(f.vx), vy: r1(f.vy),
         rpm: r1(f.rpm), maxRpm: f.maxRpm, hp: r1(f.hp), skill: r1(f.skill),
         angle: Math.round(f.angle * 100) / 100,
-        dashTimer: f.dashTimer, stunTimer: f.stunTimer,
+        dashTimer: f.dashTimer, stunTimer: f.stunTimer, braceTimer: f.braceTimer,
         telegraphTimer: f.telegraphTimer, shieldTimer: f.shieldTimer, vortexTimer: f.vortexTimer,
         anchorTimer: f.anchorTimer, magmaTimer: f.magmaTimer, teslaTimer: f.teslaTimer,
         plates: f.plates, plateTimer: f.plateTimer, plateAngle: f.plateAngle,
@@ -1626,7 +1887,23 @@
         if (this.localReady && this.remoteReady) this.startDuel(1, 0, 0);
         return;
       }
+      if (msg.type === 'p2p_mode' && this.role === 'guest') {
+        this.p2pMode = msg.mode === 'relay' ? 'relay' : 'duel';
+        $('p2pFmtDuel').classList.toggle('active', this.p2pMode === 'duel');
+        $('p2pFmtRelay').classList.toggle('active', this.p2pMode === 'relay');
+        showToast(this.p2pMode === 'relay' ? 'Host selected P2P 3v3 Relay' : 'Host selected P2P 1v1 Duel');
+        return;
+      }
       if (msg.type === 'start_match' && this.role === 'guest') {
+        this.p2pMode = msg.p2pMode || 'duel';
+        if (this.p2pMode === 'relay' && msg.guestTeam && msg.hostTeam) {
+          state.pTeam = msg.guestTeam.map(b => ({ ...b }));
+          state.rTeam = msg.hostTeam.map(b => ({ ...b }));
+          state.pIdx = msg.gIdx || 0;
+          state.rIdx = msg.hIdx || 0;
+          state.playerBuild = { ...state.pTeam[state.pIdx] };
+          state.rivalBuild = { ...state.rTeam[state.rIdx] };
+        }
         state.format = 'p2p'; state.simSpeed = 1;
         state.arenaKey = msg.arenaKey || state.arenaKey;
         state.rivalBuild = msg.hostBuild || state.rivalBuild;
@@ -1680,6 +1957,7 @@
         if (!gF) return;
         if (msg.action === 'strike') initiateStrike(gF, true);
         if (msg.action === 'skill') triggerSkill(gF);
+        if (msg.action === 'brace') triggerBrace(gF);
         return;
       }
       if (msg.type === 'snap' && this.role === 'guest' && state.format === 'p2p') {
@@ -1695,7 +1973,7 @@
           if (!f) return;
           f.x = sf.x; f.y = sf.y; f.vx = sf.vx; f.vy = sf.vy;
           f.rpm = sf.rpm; f.maxRpm = sf.maxRpm; f.hp = sf.hp; f.skill = sf.skill;
-          f.angle = sf.angle; f.dashTimer = sf.dashTimer; f.stunTimer = sf.stunTimer;
+          f.angle = sf.angle; f.dashTimer = sf.dashTimer; f.stunTimer = sf.stunTimer; f.braceTimer = sf.braceTimer || 0;
           f.telegraphTimer = sf.telegraphTimer || 0; f.shieldTimer = sf.shieldTimer || 0;
           f.vortexTimer = sf.vortexTimer || 0; f.anchorTimer = sf.anchorTimer || 0;
           f.magmaTimer = sf.magmaTimer || 0; f.teslaTimer = sf.teslaTimer || 0;
@@ -1713,7 +1991,8 @@
         const actor = state.fighters.find(x => x.key === msg.key);
         if (!actor) return;
         const crest = actor.stats.crest;
-        if (msg.kind === 'strike') {
+        if (msg.kind === 'brace') { SFX.tone(320, 560, 0.08, 'sine', 0.11); spawnRing(actor.x, actor.y, '#2dd4bf', 48); spawnFloater(actor.x, actor.y - 24, 'BRACE!', '#5eead4', 11.5); }
+        else if (msg.kind === 'strike') {
           SFX.strike();
           spawnRing(actor.x, actor.y, crest.color, 46);
           if (msg.manual) spawnFloater(actor.x, actor.y - 24, 'STRIKE!', '#fb923c', 12);
@@ -1728,7 +2007,7 @@
           cutin.classList.add('show');
           state.cutinTimer = 0.88;
           state.shake = Math.max(state.shake, 10);
-          const labels = { aegis: ['3× BULWARK!', '#7dd3fc', 110], ember: ['INFERNO!', '#fb7185', 95], gale: ['PETAL VOLLEY!', '#6ee7b7', 120], volt: ['TESLA ARC!', '#fef08a', 115], rook: ['FORTRESS!', '#c4b5fd', 130], solaris: ['SOLAR MIRAGE!', '#fed7aa', 120] };
+          const labels = { aegis: ['3× BULWARK!', '#7dd3fc', 110], ember: ['INFERNO!', '#fb7185', 95], gale: ['PETAL VOLLEY!', '#6ee7b7', 120], volt: ['TESLA ARC!', '#fef08a', 115], rook: ['FORTRESS!', '#c4b5fd', 130], solaris: ['SOLAR MIRAGE!', '#fed7aa', 120], frost: ['GLACIAL SPIRE!', '#a5f3fc', 130], viper: ['VENOM SURGE!', '#86efac', 105], chrono: ['TIME WARP!', '#e9d5ff', 135], titan: ['IRON METEOR!', '#e2e8f0', 145], prism: ['PRISM VOLLEY!', '#fbcfe8', 125], drake: ['CRIMSON FANG!', '#fca5a5', 115] };
           const info = labels[crest.id] || [crest.skillName.toUpperCase(), crest.color, 110];
           spawnRing(actor.x, actor.y, crest.color, info[2]);
           spawnFloater(actor.x, actor.y - 28, info[0], info[1], 13.5);
@@ -1929,6 +2208,7 @@
       angle: 0,
       strikeCd: 1.0 + Math.random() * 0.8,
       telegraphTimer: 0, dashTimer: 0, shieldTimer: 0, vortexTimer: 0, stunTimer: 0, anchorTimer: 0, plates: 0, plateTimer: 0, plateAngle: 0, magmaTimer: 0, magmaTick: 0, teslaTimer: 0, teslaTick: 0,
+      braceTimer: 0, braceCd: 0,
       out: false, koType: null, koLife: 0, koScale: 1, koAlpha: 1
     };
   }
@@ -1945,7 +2225,8 @@
     state.round = 1; state.survivalStage = 1; state.cupStage = 1; state.pWins = 0; state.rWins = 0;
     state.carryHp = null; state.carryRpm = null; state.carryMaxRpm = null;
     if (state.format === 'cup') {
-      state.rivalBuild = randomBuild();
+      initCupBracket();
+      state.rivalBuild = state.bracket.qf[0].b;
     }
     if (state.format === 'relay') {
       state.pTeam = buildPlayerTeam();
@@ -2005,7 +2286,11 @@
     $('roundTag').textContent = state.format === 'p2p' ? `P2P R${state.round}` : (state.format === 'relay' ? `3v3 (${3 - state.pIdx}-${3 - state.rIdx})` : (state.format === 'cup' ? cupNames[state.cupStage] : (state.format === 'survival' ? `STAGE ${state.survivalStage}` : (state.format === 'ffa' ? '1v1v1' : `RND ${state.round}`))));
     $('arenaTag').textContent = ARENAS[state.arenaKey].name;
     $('timerVal').textContent = '45';
-    $('launchStyleLabel').textContent = LAUNCH_STYLES[state.launchStyle].label;
+    const lsNow = LAUNCH_STYLES[state.launchStyle];
+    $('launchStyleLabel').textContent = lsNow.label;
+    if ($('launchGoodZone')) { $('launchGoodZone').style.left = lsNow.goodMin + '%'; $('launchGoodZone').style.width = (lsNow.goodMax - lsNow.goodMin) + '%'; }
+    if ($('launchSweetZone')) { $('launchSweetZone').style.left = lsNow.perfMin + '%'; $('launchSweetZone').style.width = (lsNow.perfMax - lsNow.perfMin) + '%'; }
+    if ($('launchPerfLegend')) $('launchPerfLegend').innerHTML = `Gold: <strong style="color:var(--amber);">PERFECT</strong> (${lsNow.perfNote})`;
     const cupTitles = ['', 'Quarterfinal Launch', 'Semifinal Launch', 'Championship Final!'];
     $('launchTitle').textContent = state.format === 'relay' ? `Relay: Top #${state.pIdx + 1} vs #${state.rIdx + 1}` : (state.format === 'cup' ? cupTitles[state.cupStage] : (state.format === 'ffa' ? '3-Way Chaos Launch!' : (state.format === 'survival' ? `Stage ${state.survivalStage} Launch` : `Round ${state.round} Launch`)));
     renderRelaySquadBox();
@@ -2015,6 +2300,77 @@
     $('comboBadge').classList.remove('show');
     SFX.updateHum(false, 0);
     updateHUD();
+  }
+
+  function initCupBracket() {
+    const seeds = [{ ...state.playerBuild }, ...Array.from({ length: 7 }, () => randomBuild())];
+    const mk = (a, b, youIn = false) => ({ a, b, winner: null, arena: randomArena(), youIn });
+    const qf = [
+      mk(seeds[0], seeds[1], true),
+      mk(seeds[2], seeds[3], false),
+      mk(seeds[4], seeds[5], false),
+      mk(seeds[6], seeds[7], false)
+    ];
+    // Pre-simulate other QF matches so bracket populates dynamically (all still rewatchable!)
+    [1, 2, 3].forEach(i => { qf[i].winner = Math.random() < 0.5 ? 'a' : 'b'; });
+    const sf = [
+      mk(null, qf[1].winner === 'a' ? qf[1].a : qf[1].b, false),
+      mk(qf[2].winner === 'a' ? qf[2].a : qf[2].b, qf[3].winner === 'a' ? qf[3].a : qf[3].b, false)
+    ];
+    sf[1].winner = Math.random() < 0.5 ? 'a' : 'b';
+    const fin = mk(null, sf[1].winner === 'a' ? sf[1].a : sf[1].b, false);
+    state.bracket = { qf, sf, fin };
+  }
+
+  function buildShortLabel(b) {
+    if (!b) return 'TBD';
+    const c = byId(CRESTS, b.crest);
+    return `${c.character} · ${c.short}`;
+  }
+
+  function watchBracketMatch(stage, idx) {
+    const m = stage === 'qf' ? state.bracket.qf[idx] : (stage === 'sf' ? state.bracket.sf[idx] : state.bracket.fin);
+    if (!m || !m.a || !m.b) { showToast('Match not decided yet'); return; }
+    state.spectateMatch = { stage, idx, a: m.a, b: m.b, arena: m.arena };
+    $('bracketModal').classList.remove('active');
+    $('resultOverlay').classList.remove('active');
+    state.phase = 'launch';
+    state.arenaKey = m.arena;
+    state.fighters = [
+      createFighter('p', m.a, -92, 0, true),
+      createFighter('r1', m.b, 92, 0, false)
+    ];
+    state.fighters.forEach(f => { state.trails[f.key] = []; });
+    state.timer = 45; state.watchLaunchTimer = 0; state.koQueue = null; state.fragments = [];
+    state.hazards = []; state.projectiles = []; state.pillars = []; state.decoys = [];
+    $('roundTag').textContent = `WATCH ${stage.toUpperCase()}`;
+    $('arenaTag').textContent = ARENAS[state.arenaKey].name;
+    setLaunchDockVisible(false);
+    updateHUD();
+    showToast(`Watching ${buildShortLabel(m.a)} vs ${buildShortLabel(m.b)}`);
+  }
+
+  function renderBracketModal() {
+    if (!state.bracket) initCupBracket();
+    const b = state.bracket;
+    const renderMatch = (m, stage, idx, active) => {
+      const canWatch = m.a && m.b;
+      return `<div class="b-match ${active ? 'active-match' : ''}">
+        <div class="b-slot ${m.winner === 'a' ? 'win' : (m.winner === 'b' ? 'lose' : '')} ${m.youIn ? 'you' : ''}"><span>${buildShortLabel(m.a)}</span><span>${m.winner === 'a' ? 'W' : ''}</span></div>
+        <div class="b-slot ${m.winner === 'b' ? 'win' : (m.winner === 'a' ? 'lose' : '')}"><span>${buildShortLabel(m.b)}</span><span>${m.winner === 'b' ? 'W' : ''}</span></div>
+        ${canWatch ? `<div class="b-actions"><button type="button" class="btn" data-watch="${stage}:${idx}">👁 ${m.winner ? 'Rewatch' : 'Watch'}</button></div>` : ''}
+      </div>`;
+    };
+    $('bracketGrid').innerHTML = `
+      <div class="bracket-col"><div class="bracket-col-title">Quarterfinals</div>${b.qf.map((m, i) => renderMatch(m, 'qf', i, state.cupStage === 1 && i === 0)).join('')}</div>
+      <div class="bracket-col"><div class="bracket-col-title">Semifinals</div>${b.sf.map((m, i) => renderMatch(m, 'sf', i, state.cupStage === 2 && i === 0)).join('')}</div>
+      <div class="bracket-col"><div class="bracket-col-title">Final</div>${renderMatch(b.fin, 'fin', 0, state.cupStage === 3)}</div>`;
+    $('bracketGrid').querySelectorAll('[data-watch]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const [st, id] = btn.dataset.watch.split(':');
+        watchBracketMatch(st, Number(id));
+      });
+    });
   }
 
   function renderRelaySquadBox() {
@@ -2052,8 +2408,9 @@
     if (state.phase !== 'launch') return;
     if (state.format === 'p2p' && P2P.localLaunched) return;
     SFX.unlock(); SFX.startHum();
-    const isPerfect = state.launchPos >= 70 && state.launchPos <= 86;
-    const isGood = !isPerfect && state.launchPos >= 45 && state.launchPos <= 95;
+    const lsZ = LAUNCH_STYLES[state.launchStyle];
+    const isPerfect = state.launchPos >= lsZ.perfMin && state.launchPos <= lsZ.perfMax;
+    const isGood = !isPerfect && state.launchPos >= lsZ.goodMin && state.launchPos <= lsZ.goodMax;
     if (state.format === 'p2p' && P2P.connected) {
       P2P.localLaunched = true;
       const quality = isPerfect ? 'perfect' : (isGood ? 'good' : 'weak');
@@ -2079,13 +2436,13 @@
         if (state.format === 'relay' && state.carryHp !== null && state.pIdx === state.lastWinnerSideIdx) {
           f.hp = state.carryHp;
         }
-        const speed = 245 * ls.speedMult * pBoost;
+        const speed = 245 * ls.speedMult * pBoost * (isPerfect ? ls.perfSpeed : 1.0);
         const baseAng = state.format === 'ffa' ? -Math.PI / 2 : 0;
         const finalAng = baseAng + aimRad;
         f.vx = Math.cos(finalAng) * speed;
         f.vy = Math.sin(finalAng) * speed;
         if (isPerfect) {
-          f.skill = Math.min(100, f.skill + 25);
+          f.skill = Math.min(100, f.skill + ls.perfSkill);
           f.strikeCd = 0;
           spawnBurst(f.x, f.y, '#fbbf24', 20, 230);
           spawnRing(f.x, f.y, '#fbbf24', 82);
@@ -2136,6 +2493,16 @@
     if (state.format === 'p2p' && P2P.role === 'host') P2P.send({ type: 'fx', kind: 'strike', key: actor.key, manual });
   }
 
+  function triggerBrace(actor) {
+    if (state.phase !== 'fighting' || actor.out || actor.braceCd > 0) return;
+    actor.braceTimer = 0.48;
+    actor.braceCd = 3.2;
+    SFX.tone(320, 560, 0.08, 'sine', 0.11);
+    spawnRing(actor.x, actor.y, '#2dd4bf', 48);
+    if (actor.isPlayer) spawnFloater(actor.x, actor.y - 24, 'BRACE!', '#5eead4', 11.5);
+    if (state.format === 'p2p' && P2P.role === 'host') P2P.send({ type: 'fx', kind: 'brace', key: actor.key });
+  }
+
   function triggerSkill(actor) {
     if (state.phase !== 'fighting' || actor.skill < 100 || actor.out) return;
     const opp = nearestOpponent(actor);
@@ -2143,6 +2510,7 @@
     actor.skill = 0;
     const crest = actor.stats.crest;
     SFX.skill(crest.id);
+    haptic([25, 20, 40]);
     if (state.format === 'p2p' && P2P.role === 'host') P2P.send({ type: 'fx', kind: 'skill', key: actor.key });
 
     const cutin = $('cutinBanner');
@@ -2224,6 +2592,46 @@
       });
       spawnRing(actor.x, actor.y, '#fb923c', 120);
       spawnFloater(actor.x, actor.y - 28, 'SOLAR MIRAGE!', '#fed7aa', 13);
+    } else if (crest.id === 'frost') {
+      for (let i = 0; i < 3; i++) {
+        const pa = i * (Math.PI * 2 / 3) + Math.atan2(dy, dx);
+        state.pillars.push({ owner: actor.key, x: Math.max(-165, Math.min(165, actor.x + Math.cos(pa) * 68)), y: Math.max(-165, Math.min(165, actor.y + Math.sin(pa) * 68)), r: 15, life: 4.0, maxLife: 4.0 });
+      }
+      opp.rpm = Math.max(8, opp.rpm - 14);
+      opp.stunTimer = Math.max(opp.stunTimer, 0.35);
+      spawnRing(actor.x, actor.y, '#67e8f9', 130);
+      spawnFloater(opp.x, opp.y - 28, 'CHILLED!', '#a5f3fc', 13);
+    } else if (crest.id === 'viper') {
+      actor.magmaTimer = 2.8; actor.magmaTick = 0; actor.dashTimer = 0.58;
+      actor.vx = (dx / dist) * 510; actor.vy = (dy / dist) * 510;
+      spawnRing(actor.x, actor.y, '#4ade80', 105);
+      spawnFloater(actor.x, actor.y - 28, 'VENOM SURGE!', '#86efac', 13);
+    } else if (crest.id === 'chrono') {
+      actor.rpm = Math.min(actor.maxRpm, actor.rpm + 20);
+      opp.vx *= 0.45; opp.vy *= 0.45; opp.stunTimer = Math.max(opp.stunTimer, 0.5);
+      spawnRing(actor.x, actor.y, '#c084fc', 135);
+      spawnFloater(actor.x, actor.y - 28, 'TIME WARP!', '#e9d5ff', 13.5);
+    } else if (crest.id === 'titan') {
+      actor.anchorTimer = 2.6;
+      const push = 420;
+      opp.vx += (dx / dist) * push; opp.vy += (dy / dist) * push;
+      opp.hp = Math.max(0, opp.hp - 12);
+      state.shake = Math.max(state.shake, 13);
+      spawnRing(actor.x, actor.y, '#94a3b8', 145);
+      spawnFloater(actor.x, actor.y - 28, 'IRON METEOR!', '#e2e8f0', 13.5);
+    } else if (crest.id === 'prism') {
+      const baseA = Math.atan2(dy, dx);
+      for (let i = 0; i < 6; i++) {
+        const ang = baseA + (i * Math.PI * 2) / 6;
+        state.projectiles.push({ owner: actor.key, x: actor.x + Math.cos(ang) * (actor.radius + 10), y: actor.y + Math.sin(ang) * (actor.radius + 10), vx: Math.cos(ang) * 295, vy: Math.sin(ang) * 295, ang, life: 2.1, color: '#f472b6' });
+      }
+      spawnRing(actor.x, actor.y, '#f472b6', 125);
+      spawnFloater(actor.x, actor.y - 28, 'PRISM VOLLEY!', '#fbcfe8', 13);
+    } else if (crest.id === 'drake') {
+      actor.magmaTimer = 2.5; actor.magmaTick = 0; actor.dashTimer = 0.65;
+      actor.vx = (dx / dist) * 560; actor.vy = (dy / dist) * 560;
+      spawnRing(actor.x, actor.y, '#ef4444', 115);
+      spawnFloater(actor.x, actor.y - 28, 'CRIMSON FANG!', '#fca5a5', 13.5);
     }
   }
 
@@ -2268,6 +2676,7 @@
     spawnBurst(f.x, f.y, f.stats.crest.color, 26, 290);
     spawnFloater(f.x, f.y - 14, reason + '!', '#fbbf24', 15);
     SFX.ko();
+    haptic([50, 30, 80]);
     if (state.format === 'p2p' && P2P.role === 'host') P2P.send({ type: 'fx', kind: 'ko', key: f.key, reason });
     state.shake = Math.max(state.shake, 11);
 
@@ -2354,6 +2763,22 @@
     $('resultNextBtn').textContent = nextLabel;
     $('resultNextBtn').classList.add('btn-primary');
     if (state.format === 'p2p' && P2P.connected) { P2P.localReady = false; P2P.remoteReady = false; }
+    if (state.format === 'cup' && state.bracket && !state.spectateMatch) {
+      if (state.cupStage === 1) {
+        state.bracket.qf[0].winner = winner === 'player' ? 'a' : 'b';
+        state.bracket.sf[0].a = winner === 'player' ? state.playerBuild : state.bracket.qf[0].b;
+      } else if (state.cupStage === 2) {
+        state.bracket.sf[0].winner = winner === 'player' ? 'a' : 'b';
+        state.bracket.fin.a = winner === 'player' ? state.playerBuild : state.bracket.sf[0].b;
+      } else if (state.cupStage === 3) {
+        state.bracket.fin.winner = winner === 'player' ? 'a' : 'b';
+      }
+    }
+    if (state.spectateMatch) {
+      state.spectateMatch = null;
+      $('resultBadge').textContent = 'SPECTATE';
+    }
+    if ($('resultBracketBtn')) $('resultBracketBtn').style.display = state.format === 'cup' ? 'inline-flex' : 'none';
     $('resultNextBtn').dataset.action = act;
     $('resultOverlay').classList.add('active');
     updateHUD();
@@ -2374,6 +2799,17 @@
     if (state.comboTimer > 0) { state.comboTimer -= rawDt; if (state.comboTimer <= 0) { state.combo = 0; $('comboBadge').classList.remove('show'); } }
 
     if (state.phase === 'launch') {
+      if ((state.watchMode || state.spectateMatch) && state.format !== 'p2p') {
+        state.watchLaunchTimer += rawDt;
+        if (state.watchLaunchTimer >= 0.42) {
+          state.watchLaunchTimer = 0;
+          const lsW = LAUNCH_STYLES[state.launchStyle];
+          state.launchPos = lsW.goodMin + Math.random() * (lsW.goodMax - lsW.goodMin);
+          state.launchAim = Math.round((Math.random() - 0.5) * 40);
+          executeLaunch();
+          return;
+        }
+      }
       state.launchPos += state.launchDir * rawDt * 118;
       if (state.launchPos >= 96) { state.launchPos = 96; state.launchDir = -1; }
       if (state.launchPos <= 4) { state.launchPos = 4; state.launchDir = 1; }
@@ -2464,9 +2900,11 @@
     SFX.updateHum(true, avgRpm);
 
     for (const a of aliveList) {
+      if (a.braceTimer > 0) a.braceTimer = Math.max(0, a.braceTimer - dt);
+      if (a.braceCd > 0) a.braceCd = Math.max(0, a.braceCd - dt);
       const opp = nearestOpponent(a);
       if (!opp) continue;
-      if (state.format === 'p2p') { if (a.isPlayer && state.autoSkill && a.skill >= 100) triggerSkill(a); } else if ((!a.isPlayer || state.autoSkill) && a.skill >= 100 && Math.random() < dt * 2.4) triggerSkill(a);
+      if (state.format === 'p2p') { if (a.isPlayer && state.autoSkill && a.skill >= 100) triggerSkill(a); } else if ((!a.isPlayer || state.autoSkill || state.watchMode || state.spectateMatch) && a.skill >= 100 && Math.random() < dt * 2.4) triggerSkill(a);
 
       const distC = Math.hypot(a.x, a.y) || 1;
       const nx = -a.x / distC, ny = -a.y / distC;
@@ -2494,7 +2932,7 @@
           a.vx *= Math.pow(0.94, dt * 60); a.vy *= Math.pow(0.94, dt * 60);
           if (a.telegraphTimer <= 0) initiateStrike(a, false);
         } else if (oDist > 70) {
-          if (state.format === 'p2p') { if (a.isPlayer && state.autoStrike && Math.random() < dt * 1.45) a.telegraphTimer = 0.28; } else if (!a.isPlayer || (state.autoStrike && Math.random() < dt * 1.45)) a.telegraphTimer = 0.28;
+          if (state.format === 'p2p') { if (a.isPlayer && state.autoStrike && Math.random() < dt * 1.45) a.telegraphTimer = 0.28; } else if (!a.isPlayer || ((state.autoStrike || state.watchMode || state.spectateMatch) && Math.random() < dt * 1.45)) a.telegraphTimer = 0.28;
         }
       }
 
@@ -2739,6 +3177,8 @@
               let dmgA = Math.max(1.5, (b.stats.atk / Math.max(38, effDefA)) * 3.8 * intensity * multB * (b.dashTimer > 0 ? 1.5 : 1) * (critB ? 1.3 : 1));
               if (b.plates > 0) { b.plates--; if (b.plates <= 0) b.plateTimer = 0; dmgB = 0; dmgA *= 1.35; spawnBurst(b.x, b.y, '#7dd3fc', 12, 220); spawnFloater(b.x, b.y - 26, 'BLOCKED!', '#7dd3fc', 12.5); }
               if (a.plates > 0) { a.plates--; if (a.plates <= 0) a.plateTimer = 0; dmgA = 0; dmgB *= 1.35; spawnBurst(a.x, a.y, '#7dd3fc', 12, 220); spawnFloater(a.x, a.y - 26, 'BLOCKED!', '#7dd3fc', 12.5); }
+              if (b.braceTimer > 0) { b.braceTimer = 0; dmgB *= 0.42; dmgA *= 1.35; b.skill = Math.min(100, b.skill + 12); a.vx *= 1.25; a.vy *= 1.25; spawnBurst(b.x, b.y, '#2dd4bf', 14, 240); spawnRing(b.x, b.y, '#2dd4bf', 56); spawnFloater(b.x, b.y - 28, 'COUNTER!', '#5eead4', 13); haptic(35); SFX.tone(620, 1080, 0.1, 'triangle', 0.14); }
+              if (a.braceTimer > 0) { a.braceTimer = 0; dmgA *= 0.42; dmgB *= 1.35; a.skill = Math.min(100, a.skill + 12); b.vx *= 1.25; b.vy *= 1.25; spawnBurst(a.x, a.y, '#2dd4bf', 14, 240); spawnRing(a.x, a.y, '#2dd4bf', 56); spawnFloater(a.x, a.y - 28, 'COUNTER!', '#5eead4', 13); haptic(35); SFX.tone(620, 1080, 0.1, 'triangle', 0.14); }
 
               b.hp = Math.max(0, b.hp - dmgB);
               a.hp = Math.max(0, a.hp - dmgA);
@@ -2771,6 +3211,7 @@
                 state.hitstop = 0.032; state.shake = Math.max(state.shake, 4.5 + intensity * 4);
               }
               SFX.clash(intensity, critA || critB);
+              if (intensity > 0.55 || critA || critB) haptic(18);
 
               const bDead = b.hp <= 0, aDead = a.hp <= 0;
               if (bDead && aDead) {
@@ -2852,6 +3293,16 @@
     $('skillBtnLabel').textContent = skReady ? `⚡ ${p.stats.crest.skillName}!` : p.stats.crest.skillName;
     $('skillBtnPct').textContent = `${Math.round(p.skill)}%`;
     $('skillBtnFill').style.width = `${Math.round(p.skill)}%`;
+    const bBtn = $('braceBtn'), bFill = $('braceBtnFill'), bPct = $('braceBtnPct');
+    if (bBtn) {
+      const bReady = state.phase === 'fighting' && !p.out && p.braceCd <= 0 && !state.watchMode && !state.spectateMatch;
+      bBtn.disabled = !bReady;
+      bBtn.classList.toggle('brace-active', p.braceTimer > 0);
+      bBtn.classList.toggle('brace-ready', bReady && p.braceTimer <= 0);
+      const bp = p.braceCd > 0 ? Math.max(0, Math.min(100, (1 - p.braceCd / 3.2) * 100)) : 100;
+      if (bFill) bFill.style.width = bp + '%';
+      if (bPct) bPct.textContent = p.braceTimer > 0 ? 'GUARD' : (p.braceCd > 0 ? p.braceCd.toFixed(1) + 's' : 'READY');
+    }
   }
 
   function renderArena(dt) {
@@ -3117,6 +3568,12 @@
   }
 
   // --- EVENTS ---
+  const partTabs = [['tabCrest', 'slotCrest'], ['tabRing', 'slotRing'], ['tabDriver', 'slotDriver']];
+  partTabs.forEach(([tb, sl]) => {
+    $(tb).addEventListener('click', () => {
+      partTabs.forEach(([t2, s2]) => { $(t2).classList.toggle('active', t2 === tb); $(s2).style.display = s2 === sl ? 'flex' : 'none'; });
+    });
+  });
   $('navGarage').addEventListener('click', () => switchView('garage'));
   $('navBattle').addEventListener('click', () => switchView('battle'));
   $('goBattleBtn').addEventListener('click', () => {
@@ -3232,7 +3689,44 @@
   $('launchBtn').addEventListener('click', executeLaunch);
   $('strikeBtn').addEventListener('click', () => { SFX.unlock(); if (state.format === 'p2p' && P2P.role === 'guest') { P2P.send({ type: 'input', action: 'strike' }); return; } const p = state.fighters.find(f => f.isPlayer); if (p) initiateStrike(p, true); });
   $('skillBtn').addEventListener('click', () => { SFX.unlock(); if (state.format === 'p2p' && P2P.role === 'guest') { P2P.send({ type: 'input', action: 'skill' }); return; } const p = state.fighters.find(f => f.isPlayer); if (p) triggerSkill(p); });
+  $('braceBtn').addEventListener('click', () => { SFX.unlock(); if (state.format === 'p2p' && P2P.role === 'guest') { P2P.send({ type: 'input', action: 'brace' }); return; } const p = state.fighters.find(f => f.isPlayer); if (p) triggerBrace(p); });
+  $('watchBtn').addEventListener('click', () => {
+    state.watchMode = !state.watchMode;
+    $('watchBtn').classList.toggle('active', state.watchMode);
+    $('watchBtn').textContent = state.watchMode ? '👁 Watching' : '👁 Watch';
+    showToast(state.watchMode ? 'Watch Mode ON (auto-launch & AI battle)' : 'Watch Mode OFF');
+  });
+  $('hapticsBtn').addEventListener('click', () => {
+    state.save.haptics = state.save.haptics === false ? true : false;
+    writeSave(state.save);
+    $('hapticsBtn').classList.toggle('active', state.save.haptics !== false);
+    $('hapticsBtn').textContent = state.save.haptics !== false ? '📳 Haptics' : '📴 No Haptics';
+    if (state.save.haptics !== false) haptic(25);
+    showToast(state.save.haptics !== false ? 'Haptics enabled' : 'Haptics muted');
+  });
+  let deferredInstall = null;
+  window.addEventListener('beforeinstallprompt', e => {
+    e.preventDefault();
+    deferredInstall = e;
+    const ib = $('installBtn');
+    if (ib) ib.style.display = 'inline-flex';
+  });
+  window.addEventListener('appinstalled', () => {
+    deferredInstall = null;
+    if ($('installBtn')) $('installBtn').style.display = 'none';
+    showToast('Battle Tops installed!');
+  });
+  $('installBtn').addEventListener('click', async () => {
+    if (!deferredInstall) return;
+    deferredInstall.prompt();
+    try { await deferredInstall.userChoice; } catch (e) {}
+    deferredInstall = null;
+    $('installBtn').style.display = 'none';
+  });
 
+  $('resultBracketBtn').addEventListener('click', () => { renderBracketModal(); $('bracketModal').classList.add('active'); });
+  $('bracketCloseBtn').addEventListener('click', () => $('bracketModal').classList.remove('active'));
+  $('bracketModal').addEventListener('click', e => { if (e.target === $('bracketModal')) $('bracketModal').classList.remove('active'); });
   $('resultEditBtn').addEventListener('click', () => {
     if (state.format === 'p2p' && P2P.connected) {
       P2P.send({ type: 'goto_garage' });
@@ -3262,7 +3756,7 @@
       }
       return;
     }
-    if (act === 'cup_next') { state.cupStage++; state.rivalBuild = randomBuild(); prepareRound(); }
+    if (act === 'cup_next') { state.cupStage++; if (state.bracket) { state.rivalBuild = state.cupStage === 2 ? state.bracket.sf[0].b : state.bracket.fin.b; } else state.rivalBuild = randomBuild(); prepareRound(); }
     else if (act === 'survival_next') { state.survivalStage++; state.rivalBuild = randomBuild(); prepareRound(); }
     else if (act === 'next' && state.format === 'relay') { state.round++; prepareRound(); }
     else if (act === 'rematch') { if (state.format === 'cup') state.rivalBuild = randomBuild(); startNewMatch(); }
@@ -3285,6 +3779,10 @@
       if (state.format === 'p2p' && P2P.role === 'guest') P2P.send({ type: 'input', action: 'strike' });
       else { const p = state.fighters.find(f => f.isPlayer); if (p) initiateStrike(p, true); }
     }
+    if (e.code === 'KeyB' && state.view === 'battle' && state.phase === 'fighting') {
+      if (state.format === 'p2p' && P2P.role === 'guest') P2P.send({ type: 'input', action: 'brace' });
+      else { const p = state.fighters.find(f => f.isPlayer); if (p) triggerBrace(p); }
+    }
     if (e.code === 'KeyE' && state.view === 'battle' && state.phase === 'fighting') {
       if (state.format === 'p2p' && P2P.role === 'guest') P2P.send({ type: 'input', action: 'skill' });
       else { const p = state.fighters.find(f => f.isPlayer); if (p) triggerSkill(p); }
@@ -3294,63 +3792,55 @@
   window.addEventListener('pointerdown', () => SFX.unlock(), { passive: true });
   window.addEventListener('keydown', () => SFX.unlock(), { passive: true });
   // --- P2P MODAL EVENTS ---
-  $('p2pOpenBtn').addEventListener('click', () => { SFX.unlock(); P2P.updateUI(); $('p2pModal').classList.add('active'); });
+  $('p2pFmtDuel').addEventListener('click', () => {
+    P2P.p2pMode = 'duel';
+    $('p2pFmtDuel').classList.add('active'); $('p2pFmtRelay').classList.remove('active');
+    if (P2P.connected) P2P.send({ type: 'p2p_mode', mode: 'duel' });
+  });
+  $('p2pFmtRelay').addEventListener('click', () => {
+    P2P.p2pMode = 'relay';
+    $('p2pFmtRelay').classList.add('active'); $('p2pFmtDuel').classList.remove('active');
+    if (P2P.connected) P2P.send({ type: 'p2p_mode', mode: 'relay' });
+  });
+  $('p2pOpenBtn').addEventListener('click', () => {
+    SFX.unlock(); P2P.updateUI(); $('p2pModal').classList.add('active');
+    if (!P2P.connected && $('p2pTabHost').classList.contains('active') && !P2P.peer) P2P.hostRoom();
+  });
   $('p2pCloseBtn').addEventListener('click', () => $('p2pModal').classList.remove('active'));
   $('p2pModal').addEventListener('click', e => { if (e.target === $('p2pModal')) $('p2pModal').classList.remove('active'); });
   $('p2pTabHost').addEventListener('click', () => {
     $('p2pTabHost').classList.add('active'); $('p2pTabJoin').classList.remove('active');
     $('p2pHostPane').style.display = 'flex'; $('p2pJoinPane').style.display = 'none';
+    if (!P2P.connected && !P2P.peer) P2P.hostRoom();
   });
   $('p2pTabJoin').addEventListener('click', () => {
     $('p2pTabJoin').classList.add('active'); $('p2pTabHost').classList.remove('active');
     $('p2pJoinPane').style.display = 'flex'; $('p2pHostPane').style.display = 'none';
+    $('p2pJoinInput').focus();
   });
-  $('p2pCreateOfferBtn').addEventListener('click', async () => {
-    SFX.unlock();
-    $('p2pCreateOfferBtn').disabled = true;
-    $('p2pCreateOfferBtn').textContent = 'Generating…';
-    try {
-      const code = await P2P.createOffer();
-      $('p2pOfferOut').value = code;
-      showToast('Offer ready — copy and send to opponent!');
-    } catch (err) {
-      showToast('Could not create offer: ' + (err.message || err));
-    } finally {
-      $('p2pCreateOfferBtn').disabled = false;
-      $('p2pCreateOfferBtn').textContent = 'Create Room Offer';
-    }
-  });
-  $('p2pCopyOfferBtn').addEventListener('click', () => copyText($('p2pOfferOut').value, $('p2pOfferOut'), 'Offer code', $('p2pCopyOfferBtn')));
-  $('p2pAcceptAnswerBtn').addEventListener('click', async () => {
-    try {
-      await P2P.acceptAnswer($('p2pAnswerIn').value);
-      showToast('Connecting to guest…');
-    } catch (err) {
-      showToast('Invalid answer code: ' + (err.message || err));
-    }
-  });
-  $('p2pCreateAnswerBtn').addEventListener('click', async () => {
-    SFX.unlock();
-    $('p2pCreateAnswerBtn').disabled = true;
-    $('p2pCreateAnswerBtn').textContent = 'Generating…';
-    try {
-      const code = await P2P.createAnswer($('p2pOfferIn').value);
-      $('p2pAnswerOut').value = code;
-      showToast('Answer ready — copy and send back to host!');
-    } catch (err) {
-      showToast('Invalid offer code: ' + (err.message || err));
-    } finally {
-      $('p2pCreateAnswerBtn').disabled = false;
-      $('p2pCreateAnswerBtn').textContent = 'Generate Answer Code';
-    }
-  });
-  $('p2pCopyAnswerBtn').addEventListener('click', () => copyText($('p2pAnswerOut').value, $('p2pAnswerOut'), 'Answer code', $('p2pCopyAnswerBtn')));
+  $('p2pNewRoomBtn').addEventListener('click', () => { SFX.unlock(); P2P.hostRoom(); });
+  $('p2pCopyCodeBtn').addEventListener('click', () => copyText(P2P.roomCode, null, `Room ${P2P.roomCode}`, $('p2pCopyCodeBtn')));
+  $('p2pCopyLinkBtn').addEventListener('click', () => copyText(P2P.shareUrl(P2P.roomCode), null, 'Room link', $('p2pCopyLinkBtn')));
+  $('p2pJoinBtn').addEventListener('click', () => { SFX.unlock(); P2P.joinRoom($('p2pJoinInput').value); });
+  $('p2pJoinInput').addEventListener('keydown', e => { if (e.key === 'Enter') { SFX.unlock(); P2P.joinRoom($('p2pJoinInput').value); } });
   $('p2pDisconnectBtn').addEventListener('click', () => P2P.disconnect(false));
+
+  // Auto-open Join tab if URL contains ?room=CODE
+  const _roomParam = new URLSearchParams(location.search).get('room');
+  if (_roomParam) {
+    setTimeout(() => {
+      $('p2pTabJoin').click();
+      $('p2pJoinInput').value = _roomParam.toUpperCase();
+      $('p2pModal').classList.add('active');
+      showToast(`Room ${_roomParam.toUpperCase()} ready — click Join Room`);
+    }, 300);
+  }
 
   window.addEventListener('resize', resizeAll);
   window.onload = () => {
     state.playerBuild = randomBuild();
     state.rivalBuild = randomBuild();
+    if ($('hapticsBtn')) { const on = state.save.haptics !== false; $('hapticsBtn').classList.toggle('active', on); $('hapticsBtn').textContent = on ? '📳 Haptics' : '📴 No Haptics'; }
     updateHeaderChips(); renderGarage(); resizeAll();
     state.lastTime = performance.now();
     if (state.raf) cancelAnimationFrame(state.raf);
