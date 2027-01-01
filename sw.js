@@ -1,5 +1,5 @@
 // Other games share this address and its caches, so only ever delete the ones that start with PREFIX.
-const PREFIX = 'battle-tops-', CACHE = PREFIX + 'v6';
+const PREFIX = 'battle-tops-', CACHE = PREFIX + 'v7';
 const ASSETS = [
   './',
   './index.html',
@@ -10,8 +10,14 @@ const ASSETS = [
 
 self.addEventListener('install', event => {
   event.waitUntil(
-    caches.open(CACHE).then(cache => cache.addAll(ASSETS)).then(() => self.skipWaiting())
+    caches.open(CACHE).then(cache => cache.addAll(ASSETS))
   );
+});
+
+self.addEventListener('message', event => {
+  if (event.data && event.data.type === 'SKIP_WAITING') {
+    self.skipWaiting();
+  }
 });
 
 self.addEventListener('activate', event => {
@@ -24,11 +30,25 @@ self.addEventListener('activate', event => {
 
 self.addEventListener('fetch', event => {
   if (event.request.method !== 'GET') return;
+  const req = event.request;
+  const isDoc = req.mode === 'navigate' || req.destination === 'document' || (req.url && req.url.endsWith('/index.html'));
+  if (isDoc) {
+    event.respondWith(
+      fetch(req).then(res => {
+        if (res && res.status === 200 && res.type === 'basic') {
+          const copy = res.clone();
+          caches.open(CACHE).then(cache => cache.put('./index.html', copy));
+        }
+        return res;
+      }).catch(() => caches.match('./index.html'))
+    );
+    return;
+  }
   event.respondWith(
-    caches.match(event.request).then(cached => cached || fetch(event.request).then(res => {
+    caches.match(req).then(cached => cached || fetch(req).then(res => {
       if (res && res.status === 200 && res.type === 'basic') {
         const copy = res.clone();
-        caches.open(CACHE).then(cache => cache.put(event.request, copy));
+        caches.open(CACHE).then(cache => cache.put(req, copy));
       }
       return res;
     }).catch(() => caches.match('./index.html')))
