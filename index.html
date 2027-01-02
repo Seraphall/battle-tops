@@ -5,6 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Battle Tops</title>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js" defer></script>
+  <meta name="theme-color" content="#0a0e1c">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Battle Tops">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+  <link rel="apple-touch-icon" href="icon-192.png">
 <style>
   :root {
     --bg: #060a13;
@@ -548,7 +556,8 @@
     display: inline-block; padding: 1px 5px; font-size: 9.5px; font-weight: 700;
     border-radius: 4px; background: #0b1224; border: 1px solid var(--border); color: #cbd5e1;
   }
-  .update-banner {
+
+.update-banner {
     position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%);
     display: none; align-items: center; gap: 10px; z-index: 120;
     background: rgba(14, 22, 41, 0.98); border: 1px solid var(--emerald);
@@ -561,9 +570,6 @@
     background: linear-gradient(135deg, #10b981, #0ea5e9); color: #fff; border: none; cursor: pointer;
   }
 </style>
-  <link rel="manifest" href="manifest.json">
-  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
-  <link rel="apple-touch-icon" href="icon-192.png">
 </head>
 <body>
   <header>
@@ -3510,6 +3516,8 @@ const QRGen = (() => {
     }
 
     let matchOver = false;
+    let relayDoubleKo = false;
+    let matchWinner = winner;
     if (state.format === 'quick' || state.format === 'ffa') matchOver = true;
     else if (state.format === 'bo3') matchOver = state.pWins >= 2 || state.rWins >= 2;
     else if (state.format === 'p2p') matchOver = P2P.p2pMode === 'bo3' ? (state.pWins >= 2 || state.rWins >= 2) : (P2P.p2pMode === 'duel' ? true : (state.pIdx >= 3 || state.rIdx >= 3));
@@ -3528,36 +3536,48 @@ const QRGen = (() => {
         state.rTeamHp[state.rIdx] = rF ? Math.max(15, Math.round(rF.hp)) : null;
         state.pTeamHp[state.pIdx] = 0;
         state.pIdx++;
+      } else if (winner === 'draw' && !(state.pIdx >= 2 && state.rIdx >= 2)) {
+        relayDoubleKo = true;
+        state.pTeamHp[state.pIdx] = 0;
+        state.rTeamHp[state.rIdx] = 0;
+        state.pIdx++;
+        state.rIdx++;
+        if (state.rIdx >= 3 && state.pIdx < 3) matchWinner = 'player';
+        else if (state.pIdx >= 3 && state.rIdx < 3) matchWinner = 'rival';
       }
       matchOver = state.pIdx >= 3 || state.rIdx >= 3;
     }
 
     if (matchOver) {
-      if (winner === 'player') {
+      if (matchWinner === 'player') {
         state.save.w++; state.save.streak++;
         if (state.format === 'cup' && state.cupStage >= 3) state.save.cups = (state.save.cups || 0) + 1;
         setTimeout(() => SFX.win(), 240);
-      } else if (winner === 'rival') {
+      } else if (matchWinner === 'rival') {
         state.save.l++; state.save.streak = 0;
       }
     }
     writeSave(state.save);
     updateHeaderChips();
 
-    $('resultBadge').textContent = reason;
-    if (winner === 'player') {
+    $('resultBadge').textContent = relayDoubleKo ? 'DOUBLE KO' : reason;
+    if (matchWinner === 'player') {
       const cupWinTitles = ['', 'Quarterfinal Won!', 'Semifinal Won!', '🏆 Cup Champion!'];
       $('resultTitle').textContent = state.format === 'relay' ? (matchOver ? 'Squad Victory!' : `KO! Rival #${state.rIdx + 1} Up Next`) : (state.format === 'cup' ? cupWinTitles[state.cupStage] : (state.format === 'survival' ? `Stage ${state.survivalStage} Cleared!` : (state.format === 'ffa' ? 'Chaos Champion!' : (matchOver ? 'Victory!' : 'Round Won!'))));
       $('resultTitle').style.color = '#38bdf8';
-      $('resultDesc').textContent = reason === 'RING-OUT' ? 'Clean knockout into the hazard pocket!' : (reason === 'BURST' ? 'Structural overload — opponent shattered!' : 'Superior endurance kept your top spinning.');
-    } else if (winner === 'rival') {
+      $('resultDesc').textContent = relayDoubleKo ? `Double KO eliminated the Rival's last top — you win with ${3 - state.pIdx} remaining!` : (reason === 'RING-OUT' ? 'Clean knockout into the hazard pocket!' : (reason === 'BURST' ? 'Structural overload — opponent shattered!' : 'Superior endurance kept your top spinning.'));
+    } else if (matchWinner === 'rival') {
       $('resultTitle').textContent = state.format === 'survival' ? `Run Ended (Stage ${state.survivalStage})` : (matchOver ? 'Defeat' : 'Round Lost');
       $('resultTitle').style.color = '#fb7185';
-      $('resultDesc').textContent = 'Swap your Crest, Ring, Driver, or Spin Direction in the Garage to counter this rival.';
+      $('resultDesc').textContent = relayDoubleKo ? `Double KO eliminated your final top — Rival still has ${3 - state.rIdx} remaining.` : 'Swap your Crest, Ring, Driver, or Spin Direction in the Garage to counter this rival.';
+    } else if (relayDoubleKo) {
+      $('resultTitle').textContent = 'Double KO!';
+      $('resultTitle').style.color = '#fbbf24';
+      $('resultDesc').textContent = `Both tops are out — Your #${state.pIdx + 1} vs Rival #${state.rIdx + 1} up next!`;
     } else {
       $('resultTitle').textContent = 'Draw!';
       $('resultTitle').style.color = '#fbbf24';
-      $('resultDesc').textContent = 'Dead even finish — neither side scores. Run it back!';
+      $('resultDesc').textContent = (state.format === 'relay' && state.pIdx >= 2 && state.rIdx >= 2) ? 'Last two tops dead even — run it back!' : 'Dead even finish — neither side scores. Run it back!';
     }
 
     $('rsClashes').textContent = String(state.roundStats.clashes);
@@ -4296,15 +4316,19 @@ const QRGen = (() => {
     $('hudPPips').innerHTML = Array.from({ length: needed }, (_, i) => `<span class="pip ${i < pPipsCount ? 'won-p' : ''}"></span>`).join('');
     $('hudRPips').innerHTML = Array.from({ length: needed }, (_, i) => `<span class="pip ${i < rPipsCount ? 'won-r' : ''}"></span>`).join('');
 
-    const prPct = Math.round((p.rpm / p.maxRpm) * 100);
-    const rrPct = Math.round((r.rpm / r.maxRpm) * 100);
+    const rpmDisplayPct = f => {
+      if (f.out || f.rpm <= 0) return 0;
+      return Math.max(1, Math.round((f.rpm / f.maxRpm) * 100));
+    };
+    const prPct = rpmDisplayPct(p);
+    const rrPct = rpmDisplayPct(r);
     $('hudPRpm').style.width = `${prPct}%`; $('hudPRpmTxt').textContent = `${prPct}%`;
     $('hudRRpm').style.width = `${rrPct}%`; $('hudRRpmTxt').textContent = `${rrPct}%`;
     $('hudPHp').style.width = `${Math.round((p.hp / p.maxHp) * 100)}%`; $('hudPHpTxt').textContent = Math.round(p.hp);
     $('hudRHp').style.width = `${Math.round((r.hp / r.maxHp) * 100)}%`; $('hudRHpTxt').textContent = Math.round(r.hp);
 
     if (r2) {
-      const r2rPct = Math.round((r2.rpm / r2.maxRpm) * 100);
+      const r2rPct = rpmDisplayPct(r2);
       $('hudR2Name').textContent = `${r2.stats.crest.character} · ${r2.stats.crest.short}`;
       $('hudR2Name').style.color = r2.out ? '#64748b' : r2.stats.crest.color;
       if ($('hudR2Spin')) $('hudR2Spin').textContent = r2.stats.spin;
