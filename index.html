@@ -576,6 +576,7 @@
       <button id="watchBtn" class="btn" type="button" title="Toggle AI Watch Mode">👁 Watch</button>
       <button id="hapticsBtn" class="btn" type="button" title="Toggle Haptic Vibration">📳 Haptics</button>
       <button id="muteBtn" class="btn" type="button">🔊 Sound</button>
+      <button id="fullscreenBtn" class="btn" type="button" title="Toggle Fullscreen">⛶ Full</button>
     </div>
   </header>
 
@@ -4918,6 +4919,32 @@ const QRGen = (() => {
       partTabs.forEach(([t2, s2]) => { $(t2).classList.toggle('active', t2 === tb); $(s2).style.display = s2 === sl ? 'flex' : 'none'; });
     });
   });
+  const fsBtn = $('fullscreenBtn');
+  if (fsBtn) {
+    const fsSupported = !!(document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen);
+    if (!fsSupported) {
+      fsBtn.style.display = 'none';
+    } else {
+      const updateFsLabel = () => {
+        const active = !!(document.fullscreenElement || document.webkitFullscreenElement);
+        fsBtn.textContent = active ? '✕ Exit' : '⛶ Full';
+        fsBtn.classList.toggle('active', active);
+      };
+      fsBtn.addEventListener('click', () => {
+        const active = !!(document.fullscreenElement || document.webkitFullscreenElement);
+        if (!active) {
+          const fn = document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen;
+          Promise.resolve(fn.call(document.documentElement)).catch(() => {});
+        } else {
+          const fn = document.exitFullscreen || document.webkitExitFullscreen;
+          Promise.resolve(fn.call(document)).catch(() => {});
+        }
+      });
+      document.addEventListener('fullscreenchange', updateFsLabel);
+      document.addEventListener('webkitfullscreenchange', updateFsLabel);
+      updateFsLabel();
+    }
+  }
   $('navGarage').addEventListener('click', () => switchView('garage'));
   $('navBattle').addEventListener('click', () => switchView('battle'));
   if ($('goBattleBtnMobile')) $('goBattleBtnMobile').addEventListener('click', () => $('goBattleBtn').click());
