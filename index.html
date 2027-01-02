@@ -2360,12 +2360,22 @@ const QRGen = (() => {
         } else if (msg.kind === 'ko') {
           if (msg.reason === 'BURST') {
             spawnBurstFragments(actor);
-            spawnRing(actor.x, actor.y, '#fbbf24', 110);
+            spawnRing(actor.x, actor.y, '#fbbf24', 140);
+            spawnRing(actor.x, actor.y, '#ffffff', 96);
+          } else if (msg.reason === 'RING-OUT') {
+            spawnRing(actor.x, actor.y, '#fb7185', 132);
+            spawnRing(actor.x, actor.y, '#fde68a', 88);
+          } else if (msg.reason === 'SPIN-OUT') {
+            spawnRing(actor.x, actor.y, '#38bdf8', 128);
+            spawnRing(actor.x, actor.y, '#e2e8f0', 84);
+            spawnBurst(actor.x, actor.y, '#7dd3fc', 24, 240);
           }
-          spawnBurst(actor.x, actor.y, crest.color, 26, 290);
-          spawnFloater(actor.x, actor.y - 14, msg.reason + '!', '#fbbf24', 15);
+          spawnBurst(actor.x, actor.y, crest.color, 36, 340);
+          spawnBurst(actor.x, actor.y, '#fef08a', 22, 260);
+          spawnFloater(actor.x, actor.y - 16, msg.reason + '!', '#fef08a', 18);
           SFX.ko();
-          state.shake = Math.max(state.shake, 11);
+          state.shake = Math.max(state.shake, 15);
+          state.koFlashTimer = 0.3;
         }
         return;
       }
@@ -3066,12 +3076,22 @@ const QRGen = (() => {
     } else if (msg.kind === 'ko') {
       if (msg.reason === 'BURST') {
         spawnBurstFragments(actor);
-        spawnRing(actor.x, actor.y, '#fbbf24', 110);
+        spawnRing(actor.x, actor.y, '#fbbf24', 140);
+        spawnRing(actor.x, actor.y, '#ffffff', 96);
+      } else if (msg.reason === 'RING-OUT') {
+        spawnRing(actor.x, actor.y, '#fb7185', 132);
+        spawnRing(actor.x, actor.y, '#fde68a', 88);
+      } else if (msg.reason === 'SPIN-OUT') {
+        spawnRing(actor.x, actor.y, '#38bdf8', 128);
+        spawnRing(actor.x, actor.y, '#e2e8f0', 84);
+        spawnBurst(actor.x, actor.y, '#7dd3fc', 24, 240);
       }
-      spawnBurst(actor.x, actor.y, crest.color, 26, 290);
-      spawnFloater(actor.x, actor.y - 14, msg.reason + '!', '#fbbf24', 15);
+      spawnBurst(actor.x, actor.y, crest.color, 36, 340);
+      spawnBurst(actor.x, actor.y, '#fef08a', 22, 260);
+      spawnFloater(actor.x, actor.y - 16, msg.reason + '!', '#fef08a', 18);
       SFX.ko();
-      state.shake = Math.max(state.shake, 11);
+      state.shake = Math.max(state.shake, 15);
+      state.koFlashTimer = 0.3;
     }
   }
 
@@ -3717,8 +3737,10 @@ const QRGen = (() => {
         f.koAlpha = Math.max(0, 1 - p);
       } else if (f.koType === 'SPIN-OUT') {
         f.angle += (1 - p) * 6 * rawDt;
-        f.koScale = Math.max(0.7, 1 - p * 0.25);
-        f.koAlpha = Math.max(0, 1 - p);
+        f.vx *= Math.pow(0.08, rawDt); f.vy *= Math.pow(0.08, rawDt);
+        f.x += f.vx * rawDt * 0.5; f.y += f.vy * rawDt * 0.5;
+        f.koScale = 1;
+        f.koAlpha = 1;
       }
     });
     for (let i = state.fragments.length - 1; i >= 0; i--) {
@@ -4513,9 +4535,14 @@ const QRGen = (() => {
 
     state.fighters.forEach(f => {
       if (f.out) {
-        if (f.koLife > 0 && (f.koType === 'RING-OUT' || f.koType === 'SPIN-OUT')) {
+        if (f.koType === 'SPIN-OUT') {
+          const wob = f.koLife > 0 ? Math.min(1.4, (f.koLife / 0.85) * 1.4) : 0;
+          drawTop(aCtx, f.x, f.y, f.radius, f.angle, f.build, {
+            alpha: 1, rpmRatio: 0, wobble: wob
+          });
+        } else if (f.koLife > 0 && f.koType === 'RING-OUT') {
           drawTop(aCtx, f.x, f.y, f.radius * f.koScale, f.angle, f.build, {
-            alpha: f.koAlpha, rpmRatio: 0.15, wobble: f.koType === 'SPIN-OUT' ? 1.4 : 0
+            alpha: f.koAlpha, rpmRatio: 0.15, wobble: 0
           });
         }
         return;
