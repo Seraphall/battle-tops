@@ -31,7 +31,7 @@
     overflow-x: hidden;
   }
 
-  body { display: flex; flex-direction: column; min-height: 100vh; }
+  body { display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; }
 
   header {
     display: flex;
@@ -289,7 +289,14 @@
   .launch-cta { width: 100%; padding: 12px 16px; border-radius: 12px; font-size: 13.5px; justify-content: center; margin-top: auto; }
 
   /* BATTLE */
-  .battle-wrap { width: 100%; display: flex; flex-direction: column; gap: 8px; align-items: center; }
+  .battle-wrap { width: 100%; display: flex; flex-direction: column; gap: 8px; align-items: center; padding-bottom: max(10px, env(safe-area-inset-bottom)); }
+  @media (max-width: 640px) {
+    .battle-wrap { gap: 5px; padding-bottom: max(18px, env(safe-area-inset-bottom)); }
+    .arena-box { max-height: 41dvh !important; }
+    .launch-dock { padding: 8px 10px !important; gap: 6px !important; }
+    .launch-go-btn { padding: 9px 14px !important; font-size: 13px !important; }
+    .nudge-hint { display: none !important; }
+  }
 
   .hud-top {
     width: 100%; max-width: 820px; display: grid; grid-template-columns: 1fr auto 1fr; gap: 8px; align-items: center;
@@ -337,7 +344,7 @@
   .rival2-bar.show { display: flex; }
 
   .arena-box {
-    position: relative; width: 100%; max-width: 560px; aspect-ratio: 1 / 1; max-height: 56vh;
+    position: relative; width: 100%; max-width: 560px; aspect-ratio: 1 / 1; max-height: 54dvh;
     border-radius: 22px;
     background: radial-gradient(circle at center, #0e172e 0%, #050811 85%);
     border: 1px solid var(--border);
@@ -1421,7 +1428,7 @@
     rivalBuild: { crest: 'ember', ring: 'sawtooth', driver: 'dart', spin: 'CW' },
     rival2Build: { crest: 'rook', ring: 'anvil', driver: 'spike', spin: 'CCW' },
     round: 1, survivalStage: 1, cupStage: 1, pWins: 0, rWins: 0, activePreset: 0, pocketsAnnounced: false,
-    pTeam: [], rTeam: [], pIdx: 0, rIdx: 0, carryHp: null, carryRpm: null, carryMaxRpm: null,
+    pTeam: [], rTeam: [], pTeamHp: [null, null, null], rTeamHp: [null, null, null], pIdx: 0, rIdx: 0, carryHp: null, carryRpm: null, carryMaxRpm: null,
     phase: 'idle', prevPhase: 'fighting',
     timer: 45, hitstop: 0, shake: 0, cutinTimer: 0,
     launchPos: 10, launchDir: 1,
@@ -2667,7 +2674,7 @@ const QRGen = (() => {
 
   function startNewMatch() {
     state.round = 1; state.survivalStage = 1; state.cupStage = 1; state.pWins = 0; state.rWins = 0;
-    state.carryHp = null; state.carryRpm = null; state.carryMaxRpm = null;
+    state.carryHp = null; state.carryRpm = null; state.carryMaxRpm = null; state.pTeamHp = [null, null, null]; state.rTeamHp = [null, null, null];
     if (state.format === 'cup') {
       initCupBracket();
       state.rivalBuild = state.bracket.qf[0].b;
@@ -2747,6 +2754,12 @@ const QRGen = (() => {
     if ($('launchPerfLegend')) $('launchPerfLegend').innerHTML = `Gold: <strong style="color:var(--amber);">PERFECT</strong> (${lsNow.perfNote})`;
     const cupTitles = ['', 'Quarterfinal Launch', 'Semifinal Launch', 'Championship Final!'];
     $('launchTitle').textContent = state.format === 'relay' ? `Relay: Top #${state.pIdx + 1} vs #${state.rIdx + 1}` : (state.format === 'cup' ? cupTitles[state.cupStage] : (state.format === 'ffa' ? '3-Way Chaos Launch!' : (state.format === 'survival' ? `Stage ${state.survivalStage} Launch` : `Round ${state.round} Launch`)));
+    if (state.format === 'relay') {
+      const pF0 = state.fighters.find(f => f.isPlayer);
+      const rF0 = state.fighters.find(f => f.key === 'r1');
+      if (pF0 && state.pTeamHp && state.pTeamHp[state.pIdx] !== null && state.pTeamHp[state.pIdx] !== undefined) pF0.hp = Math.min(pF0.maxHp, state.pTeamHp[state.pIdx]);
+      if (rF0 && state.rTeamHp && state.rTeamHp[state.rIdx] !== null && state.rTeamHp[state.rIdx] !== undefined) rF0.hp = Math.min(rF0.maxHp, state.rTeamHp[state.rIdx]);
+    }
     renderRelaySquadBox();
     setLaunchDockVisible(true); if ($('launchBtn')) { $('launchBtn').disabled = false; $('launchBtn').textContent = 'LAUNCH! (Space)'; } if ($('p2pLaunchState')) $('p2pLaunchState').style.display = 'none';
     $('resultOverlay').classList.remove('active');
@@ -2957,11 +2970,15 @@ const QRGen = (() => {
     box.innerHTML = `<div style="font-size:10px;font-weight:800;letter-spacing:0.08em;color:var(--cyan);text-transform:uppercase;">Squad Order (Click to send next)</div>` +
       state.pTeam.map((b, i) => {
         const c = byId(CRESTS, b.crest), d = byId(DRIVERS, b.driver);
+        const st = computeStats(b);
+        const maxHp = Math.round(135 + st.wgt * 0.45 + st.def * 0.2);
+        const savedHp = (state.pTeamHp && state.pTeamHp[i] !== null && state.pTeamHp[i] !== undefined) ? state.pTeamHp[i] : maxHp;
         const isKo = i < state.pIdx;
         const isNext = i === state.pIdx;
+        const hpLabel = isKo ? 'OUT' : `${savedHp}/${maxHp} HP`;
         return `<button type="button" class="squad-item ${isNext ? 'next' : ''} ${isKo ? 'ko' : ''}" data-sqidx="${i}" ${isKo ? 'disabled' : ''} style="cursor:${isKo ? 'default' : 'pointer'};width:100%;text-align:left;">
           <span style="color:${c.color};">${i + 1}. ${c.character} · ${c.short}</span>
-          <span style="font-size:9.5px;color:var(--muted);">${isKo ? 'OUT' : (isNext ? 'ACTIVE' : d.name + ' · Tap to Swap')}</span>
+          <span style="font-size:9.5px;color:var(--muted);">${isKo ? 'OUT' : (isNext ? `ACTIVE · ${hpLabel}` : `${hpLabel} · Tap to Swap`)}</span>
         </button>`;
       }).join('');
     box.querySelectorAll('[data-sqidx]').forEach(btn => {
@@ -2971,9 +2988,20 @@ const QRGen = (() => {
         const tmp = state.pTeam[state.pIdx];
         state.pTeam[state.pIdx] = state.pTeam[idx];
         state.pTeam[idx] = tmp;
+        if (state.pTeamHp) {
+          const tmpHp = state.pTeamHp[state.pIdx];
+          state.pTeamHp[state.pIdx] = state.pTeamHp[idx];
+          state.pTeamHp[idx] = tmpHp;
+        }
         state.playerBuild = { ...state.pTeam[state.pIdx] };
         const pF = state.fighters.find(f => f.isPlayer);
-        if (pF) { pF.build = state.playerBuild; pF.stats = computeStats(pF.build); }
+        if (pF) {
+          pF.build = state.playerBuild;
+          pF.stats = computeStats(pF.build);
+          const mHp = Math.round(135 + pF.stats.wgt * 0.45 + pF.stats.def * 0.2);
+          pF.maxHp = mHp;
+          pF.hp = (state.pTeamHp && state.pTeamHp[state.pIdx] !== null && state.pTeamHp[state.pIdx] !== undefined) ? Math.min(mHp, state.pTeamHp[state.pIdx]) : mHp;
+        }
         SFX.unlock(); SFX.tone(540, 740, 0.06, 'sine', 0.08);
         renderRelaySquadBox(); updateHUD();
       });
@@ -3184,8 +3212,8 @@ const QRGen = (() => {
       if (f.isPlayer) {
         f.rpm = Math.round(100 * ls.rpmMult * pBoost);
         f.maxRpm = f.rpm;
-        if (state.format === 'relay' && state.carryHp !== null && state.pIdx === state.lastWinnerSideIdx) {
-          f.hp = state.carryHp;
+        if (state.format === 'relay' && state.pTeamHp && state.pTeamHp[state.pIdx] !== null && state.pTeamHp[state.pIdx] !== undefined) {
+          f.hp = Math.min(f.maxHp, state.pTeamHp[state.pIdx]);
         }
         const speed = 245 * ls.speedMult * pBoost * (isPerfect ? ls.perfSpeed : 1.0);
         const baseAng = state.format === 'ffa' ? -Math.PI / 2 : 0;
@@ -3205,8 +3233,8 @@ const QRGen = (() => {
         }
       } else {
         const angToCenter = Math.atan2(-f.y, -f.x) + (idx % 2 === 0 ? 0.45 : -0.45);
-        if (state.format === 'relay' && state.carryHp !== null && state.lastWinnerSide === 'rival') {
-          f.hp = state.carryHp;
+        if (state.format === 'relay' && state.rTeamHp && state.rTeamHp[state.rIdx] !== null && state.rTeamHp[state.rIdx] !== undefined) {
+          f.hp = Math.min(f.maxHp, state.rTeamHp[state.rIdx]);
         }
         f.vx = Math.cos(angToCenter) * 200;
         f.vy = Math.sin(angToCenter) * 200;
@@ -3490,20 +3518,16 @@ const QRGen = (() => {
     else if (state.format === 'relay') {
       const pF = state.fighters.find(f => f.isPlayer);
       const rF = state.fighters.find(f => f.key === 'r1');
+      if (!state.pTeamHp) state.pTeamHp = [null, null, null];
+      if (!state.rTeamHp) state.rTeamHp = [null, null, null];
       if (winner === 'player') {
+        state.pTeamHp[state.pIdx] = pF ? Math.max(15, Math.round(pF.hp)) : null;
+        state.rTeamHp[state.rIdx] = 0;
         state.rIdx++;
-        state.lastWinnerSide = 'player'; state.lastWinnerSideIdx = state.pIdx;
-        state.carryHp = pF ? Math.max(15, Math.round(pF.hp)) : 100;
-        state.carryRpm = pF ? Math.max(25, Math.round(pF.rpm)) : 80;
-        state.carryMaxRpm = pF ? pF.maxRpm : 100;
       } else if (winner === 'rival') {
+        state.rTeamHp[state.rIdx] = rF ? Math.max(15, Math.round(rF.hp)) : null;
+        state.pTeamHp[state.pIdx] = 0;
         state.pIdx++;
-        state.lastWinnerSide = 'rival'; state.lastWinnerSideIdx = -1;
-        state.carryHp = rF ? Math.max(15, Math.round(rF.hp)) : 100;
-        state.carryRpm = rF ? Math.max(25, Math.round(rF.rpm)) : 80;
-        state.carryMaxRpm = rF ? rF.maxRpm : 100;
-      } else {
-        state.carryHp = null; state.carryRpm = null; state.lastWinnerSide = null; state.lastWinnerSideIdx = -1;
       }
       matchOver = state.pIdx >= 3 || state.rIdx >= 3;
     }
