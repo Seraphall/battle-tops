@@ -5,14 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Battle Tops</title>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js" defer></script>
-  <meta name="theme-color" content="#0a0e1c">
-  <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="Battle Tops">
-  <link rel="manifest" href="manifest.json">
-  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
-  <link rel="apple-touch-icon" href="icon-192.png">
 <style>
   :root {
     --bg: #060a13;
@@ -119,7 +111,37 @@
   .garage-grid {
     display: grid; grid-template-columns: 295px 1fr 290px; gap: 12px; align-items: stretch;
   }
-  @media (max-width: 1020px) { .garage-grid { grid-template-columns: 1fr; } }
+  .garage-mobile-tabs { display: none; }
+  .garage-mobile-cta { display: none; }
+  @media (max-width: 1020px) {
+    .garage-grid { grid-template-columns: 1fr; }
+    .garage-mobile-tabs {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px;
+      background: rgba(8, 13, 26, 0.96); padding: 4px; border-radius: 12px;
+      border: 1px solid var(--border); margin-bottom: 10px;
+      position: sticky; top: 8px; z-index: 25; backdrop-filter: blur(8px);
+    }
+    .garage-mobile-tabs button {
+      padding: 8px 6px; border-radius: 8px; font-size: 11.5px; font-weight: 800;
+      background: transparent; color: var(--muted); letter-spacing: 0.02em;
+    }
+    .garage-mobile-tabs button.active {
+      background: var(--panel-2); color: #fff; border: 1px solid rgba(56,189,248,0.45);
+      box-shadow: 0 0 0 1px rgba(56,189,248,0.18) inset;
+    }
+    .garage-grid > .card { display: none; padding: 11px; gap: 8px; }
+    .garage-grid > .card.g-mob-active { display: flex; }
+    #garageView { padding-bottom: 68px; }
+    .garage-mobile-cta {
+      display: flex; position: fixed; left: 12px; right: 12px; bottom: 12px; z-index: 30;
+      padding: 12px 16px; border-radius: 13px; font-size: 13.5px; font-weight: 800;
+      justify-content: center; box-shadow: 0 10px 28px rgba(0,0,0,0.55);
+    }
+    #goBattleBtn { display: none; }
+    .preview-stage { height: 142px; }
+    .garage-card-match .preview-stage { height: 114px !important; }
+    .preset-toolbar { flex-wrap: wrap; justify-content: space-between; width: 100%; }
+  }
 
   .card {
     background: rgba(14, 22, 41, 0.92); border: 1px solid var(--border); border-radius: 16px;
@@ -188,8 +210,13 @@
   .part-grid {
     display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
   }
-  @media (max-width: 640px) { .part-grid { grid-template-columns: repeat(2, 1fr); } }
-  @media (max-width: 420px) { .part-grid { grid-template-columns: 1fr; } }
+  @media (max-width: 640px) {
+    .part-grid { grid-template-columns: repeat(2, 1fr); gap: 5px; }
+    .part-btn { padding: 6px 7px; border-radius: 9px; }
+    .part-name { font-size: 11px; }
+    .part-desc { font-size: 9px; }
+    .part-mods { font-size: 8.5px; }
+  }
 
   .part-btn {
     text-align: left; padding: 8px; border-radius: 10px; background: #0a1122;
@@ -213,12 +240,22 @@
     background: #080d1a; padding: 3px; border-radius: 10px; border: 1px solid var(--border);
   }
   .seg-toggle.cols-2 { grid-template-columns: 1fr 1fr; }
+  .seg-toggle.cols-3 { grid-template-columns: repeat(3, 1fr); }
   .seg-toggle.cols-4 { grid-template-columns: repeat(2, 1fr); }
   .seg-toggle button {
     padding: 5px 5px; border-radius: 7px; font-size: 10px; font-weight: 700;
     background: transparent; color: var(--muted);
   }
   .seg-toggle button.active { background: var(--panel-2); color: #fff; border: 1px solid var(--border); }
+  .preset-btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    padding: 6px 11px; min-height: 38px; min-width: 48px; border-radius: 10px;
+    font-size: 12px; font-weight: 800; line-height: 1;
+    background: #0b1324; border: 1px solid var(--border); color: var(--muted);
+  }
+  .preset-btn.filled { color: #e2e8f0; }
+  .preset-btn.active { border-color: var(--cyan); color: #fff; background: rgba(56,189,248,0.16); box-shadow: 0 0 0 1px rgba(56,189,248,0.32) inset; }
+  .preset-btn svg { width: 24px; height: 24px; display: block; flex-shrink: 0; }
 
   .triangle-card {
     margin-top: auto; background: #091020; border: 1px solid var(--border);
@@ -464,26 +501,23 @@
   .b-slot.win { background: rgba(52,211,153,0.16); color: #a7f3d0; }
   .b-slot.lose { opacity: 0.48; text-decoration: line-through; }
   .b-slot.you { color: var(--cyan); }
+  .b-slot-info { display: flex; flex-direction: column; min-width: 0; gap: 1px; }
+  .b-code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 8.5px; color: var(--muted); letter-spacing: 0.03em; }
+  .arena-opt { display: flex !important; align-items: center; justify-content: center; gap: 5px; padding: 5px 6px !important; }
+  .arena-thumb { width: 20px; height: 20px; flex-shrink: 0; display: block; }
+  .cup-history { font-size: 9.5px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 6px; padding-top: 4px; border-top: 1px solid var(--border); }
+  .cup-history span { background: #0b1324; border: 1px solid var(--border); border-radius: 6px; padding: 2px 6px; }
   .b-actions { display: flex; gap: 4px; margin-top: 2px; }
   .b-actions button { flex: 1; padding: 3px 5px; font-size: 9.5px; justify-content: center; border-radius: 6px; }
   .kbd {
     display: inline-block; padding: 1px 5px; font-size: 9.5px; font-weight: 700;
     border-radius: 4px; background: #0b1224; border: 1px solid var(--border); color: #cbd5e1;
   }
-
   .update-banner {
-    position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%);
-    display: none; align-items: center; gap: 10px; z-index: 120;
-    background: rgba(14, 22, 41, 0.98); border: 1px solid var(--emerald);
-    color: #ecfdf5; border-radius: 999px; padding: 8px 10px 8px 16px;
-    font-size: 12px; font-weight: 700; box-shadow: 0 12px 32px rgba(0,0,0,0.65);
-  }
-  .update-banner.show { display: flex; }
-  .update-banner button {
-    padding: 5px 12px; border-radius: 999px; font-size: 11.5px; font-weight: 800;
-    background: linear-gradient(135deg, #10b981, #0ea5e9); color: #fff; border: none; cursor: pointer;
-  }
 </style>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+  <link rel="apple-touch-icon" href="icon-192.png">
 </head>
 <body>
   <header>
@@ -508,16 +542,20 @@
   <main>
     <!-- GARAGE VIEW -->
     <section id="garageView" class="view active">
+      <div class="garage-mobile-tabs" id="garageMobileTabs" role="tablist" aria-label="Garage sections">
+        <button type="button" class="active" data-gtab="build">Your Top</button>
+        <button type="button" data-gtab="parts">Parts</button>
+        <button type="button" data-gtab="match">Match</button>
+      </div>
       <div class="garage-grid">
         <!-- Player Preview & Upgrades -->
-        <div class="card">
+        <div class="card garage-card-build g-mob-active">
           <div class="card-title">
             <span>Your Top</span>
             <span id="playerBuildType" style="color:var(--cyan);">Sentinel</span>
           </div>
           <div class="preview-stage">
             <canvas id="previewCanvas"></canvas>
-            <div id="playerPowerPill" class="lv-pill">PWR 0</div>
             <button id="spinToggleBtn" class="spin-pill" type="button">↻ CW Spin</button>
           </div>
           <div id="playerCrestBadge" class="crest-badge"></div>
@@ -539,17 +577,22 @@
           <button id="goBattleBtn" class="btn btn-primary launch-cta" type="button">Enter Arena →</button>
         </div>
 
-        <!-- 3-Part Builder (6x6x6 = 216 combos) -->
-        <div class="card">
-          <div class="card-title">
-            <span>3-Part Loadout · 1,728 Builds</span>
-            <div style="display:flex;gap:5px;align-items:center;">
-              <button id="preset1" class="btn" type="button" style="padding:2px 7px;font-size:10px;" title="Load/Save Slot 1">1</button>
-              <button id="preset2" class="btn" type="button" style="padding:2px 7px;font-size:10px;" title="Load/Save Slot 2">2</button>
-              <button id="preset3" class="btn" type="button" style="padding:2px 7px;font-size:10px;" title="Slot 3">3</button>
-              <button id="savePresetBtn" class="btn" type="button" style="padding:2px 7px;font-size:10px;" title="Save current build to active slot">💾 Save</button>
-              <button id="randPlayerBtn" class="btn" type="button" style="padding:2px 8px;font-size:10px;">🎲 Random Build</button>
+        <!-- 3-Part Builder (12x12x12 = 1,728 combos) -->
+        <div class="card garage-card-parts">
+          <div class="card-title" style="flex-wrap:wrap;gap:6px;">
+            <span>Loadout</span>
+            <div class="preset-toolbar" style="display:flex;gap:5px;align-items:center;">
+              <button id="preset1" class="btn preset-btn" type="button" title="Load/Save Slot 1">1</button>
+              <button id="preset2" class="btn preset-btn" type="button" title="Load/Save Slot 2">2</button>
+              <button id="preset3" class="btn preset-btn" type="button" title="Load/Save Slot 3">3</button>
+              <button id="savePresetBtn" class="btn" type="button" style="padding:7px 11px;min-height:38px;font-size:11.5px;border-radius:10px;" title="Save current build to active slot">💾 Save</button>
+              <button id="randPlayerBtn" class="btn" type="button" style="padding:7px 11px;min-height:38px;font-size:11.5px;border-radius:10px;">🎲 Random</button>
             </div>
+          </div>
+          <div class="code-row" style="margin-top:-2px;">
+            <input id="loadoutCodeInput" class="code-input" type="text" maxlength="64" placeholder="Slot1 / Slot2 / Slot3" aria-label="Loadout Team Code">
+            <button id="loadoutLoadBtn" class="btn" type="button" style="padding:5px 7px;font-size:10px;">Load</button>
+            <button id="loadoutCopyBtn" class="btn" type="button" style="padding:5px 7px;font-size:10px;">Copy</button>
           </div>
           <div class="seg-toggle" id="partSlotTabs" style="margin-bottom:4px;">
             <button id="tabCrest" class="active" type="button">Crests</button>
@@ -605,7 +648,7 @@
         </div>
 
         <!-- Rival, Launcher, Arena & Mode -->
-        <div class="card">
+        <div class="card garage-card-match">
           <div class="card-title">
             <span>Primary Rival</span>
             <button id="randRivalBtn" class="btn" type="button" style="padding:3px 8px;font-size:10px;">Shuffle</button>
@@ -620,6 +663,7 @@
           <div class="code-row">
             <input id="rCodeInput" class="code-input" type="text" maxlength="16" placeholder="Rival Code" aria-label="Rival Build Code">
             <button id="rCodeLoadBtn" class="btn" type="button" style="padding:5px 7px;font-size:10px;">Load</button>
+            <button id="rCodeCopyBtn" class="btn" type="button" style="padding:5px 7px;font-size:10px;">Copy</button>
           </div>
 
           <div class="card-title">
@@ -646,6 +690,7 @@
           </div>
         </div>
       </div>
+      <button id="goBattleBtnMobile" class="btn btn-primary garage-mobile-cta" type="button">Enter Arena →</button>
     </section>
 
     <!-- BATTLE VIEW -->
@@ -826,8 +871,9 @@
         <button id="p2pTabHost" class="active" type="button">Host</button>
         <button id="p2pTabJoin" type="button">Join</button>
       </div>
-      <div class="seg-toggle cols-2" id="p2pFormatToggle">
+      <div class="seg-toggle cols-3" id="p2pFormatToggle">
         <button id="p2pFmtDuel" class="active" type="button">1v1 Duel</button>
+        <button id="p2pFmtBo3" type="button">Best of 3</button>
         <button id="p2pFmtRelay" type="button">3v3 Relay</button>
       </div>
 
@@ -865,9 +911,13 @@
       </div>
       <div id="bracketSubtitle" style="font-size:11px;color:var(--muted);">Watch any finished or upcoming AI match live right from the bracket.</div>
       <div id="bracketGrid" class="bracket-grid"></div>
-      <div class="p2p-row" style="justify-content:space-between;margin-top:6px;">
+      <div id="cupHistoryBar" class="cup-history" style="display:none;"></div>
+      <div class="p2p-row" style="justify-content:space-between;margin-top:6px;gap:6px;flex-wrap:wrap;">
         <button id="bracketGarageBtn" class="btn" type="button" style="padding:7px 12px;font-size:11px;">← Return to Garage</button>
-        <button id="bracketNewCupBtn" class="btn btn-primary" type="button" style="display:none;padding:7px 13px;font-size:11px;">New Tournament</button>
+        <div style="display:flex;gap:6px;">
+          <button id="bracketExportBtn" class="btn" type="button" style="padding:7px 11px;font-size:11px;">⬇ Export Replays</button>
+          <button id="bracketNewCupBtn" class="btn btn-primary" type="button" style="display:none;padding:7px 13px;font-size:11px;">New Tournament</button>
+        </div>
       </div>
     </div>
   </div>
@@ -948,12 +998,12 @@
 
   // Balanced arena pockets (narrower for tense, longer matches)
   const ARENAS = {
-    classic: { name: 'Classic Bowl', radius: 230, pockets: [-Math.PI/2, Math.PI/2], pocketHalf: 0.15, bumpers: [], powerCore: false },
-    bumpers: { name: 'Bumper Ring', radius: 230, pockets: [-Math.PI*0.75, -Math.PI*0.25, Math.PI*0.25, Math.PI*0.75], pocketHalf: 0.12, bumpers: [{ x: -86, y: 0, r: 22 }, { x: 86, y: 0, r: 22 }], powerCore: false },
-    abyss: { name: 'Power Core', radius: 212, pockets: [-Math.PI/2, Math.PI/2], pocketHalf: 0.14, bumpers: [], powerCore: true, drag: 0.985 },
-    frost: { name: 'Frost Rink', radius: 230, pockets: [-Math.PI/2, Math.PI/2], pocketHalf: 0.13, bumpers: [], powerCore: false, drag: 0.993, icy: true },
-    twin: { name: 'Twin Pillars', radius: 230, pockets: [-Math.PI/2, Math.PI/2], pocketHalf: 0.14, bumpers: [{ x: 0, y: -64, r: 24 }, { x: 0, y: 64, r: 24 }], powerCore: false, drag: 0.985 },
-    quad: { name: 'Quad Gate', radius: 235, pockets: [-Math.PI*0.75, -Math.PI*0.25, Math.PI*0.25, Math.PI*0.75], pocketHalf: 0.15, bumpers: [], powerCore: false, drag: 0.987 }
+    classic: { name: 'Classic Bowl', radius: 230, pockets: [-Math.PI/2, Math.PI/2], pocketHalf: 0.15, bumpers: [], powerCore: false, theme: { stops: ['#1e2c4a', '#111b30', '#0a1222', '#04070f'], ring: 'rgba(56,189,248,0.26)', rim: '#334155', bumpA: '#38bdf8', bumpB: '#1e3a5f', bumpStroke: '#e0f2fe', accent: '#38bdf8' } },
+    bumpers: { name: 'Bumper Ring', radius: 230, pockets: [-Math.PI*0.75, -Math.PI*0.25, Math.PI*0.25, Math.PI*0.75], pocketHalf: 0.12, bumpers: [{ x: -86, y: 0, r: 22 }, { x: 86, y: 0, r: 22 }], powerCore: false, bumperBounce: 2.25, theme: { stops: ['#232946', '#161b33', '#0d1124', '#080b18'], ring: 'rgba(251,191,36,0.28)', rim: '#475569', bumpA: '#fbbf24', bumpB: '#92400e', bumpStroke: '#fef3c7', accent: '#fbbf24' } },
+    abyss: { name: 'Power Core', radius: 212, pockets: [-Math.PI/2, Math.PI/2], pocketHalf: 0.14, bumpers: [], powerCore: true, drag: 0.985, theme: { stops: ['#2e162e', '#1f0d22', '#130718', '#09030c'], ring: 'rgba(244,63,94,0.32)', rim: '#581c45', bumpA: '#f43f5e', bumpB: '#881337', bumpStroke: '#fecdd3', accent: '#fbbf24' } },
+    frost: { name: 'Frost Rink', radius: 230, pockets: [-Math.PI/2, Math.PI/2], pocketHalf: 0.13, bumpers: [], powerCore: false, drag: 0.993, icy: true, wallBounce: 1.72, theme: { stops: ['#2a4d69', '#16324f', '#0d1f33', '#06111e'], ring: 'rgba(103,232,249,0.36)', rim: '#38bdf8', bumpA: '#67e8f9', bumpB: '#0e7490', bumpStroke: '#ecfeff', accent: '#67e8f9' } },
+    twin: { name: 'Twin Pillars', radius: 230, pockets: [-Math.PI/2, Math.PI/2], pocketHalf: 0.14, bumpers: [{ x: 0, y: -64, r: 24 }, { x: 0, y: 64, r: 24 }], powerCore: false, drag: 0.985, theme: { stops: ['#16332c', '#0e241f', '#091815', '#050f0d'], ring: 'rgba(52,211,153,0.28)', rim: '#1f4e43', bumpA: '#34d399', bumpB: '#065f46', bumpStroke: '#d1fae5', accent: '#34d399' } },
+    quad: { name: 'Quad Gate', radius: 235, pockets: [-Math.PI*0.75, -Math.PI*0.25, Math.PI*0.25, Math.PI*0.75], pocketHalf: 0.175, bumpers: [], powerCore: false, drag: 0.987, theme: { stops: ['#3a1f1b', '#261210', '#180b09', '#0d0605'], ring: 'rgba(251,146,60,0.30)', rim: '#7c2d12', bumpA: '#fb923c', bumpB: '#9a3412', bumpStroke: '#ffedd5', accent: '#fb923c' } }
   };
 
   const LAUNCH_STYLES = {
@@ -977,6 +1027,18 @@
     const crest = RC_C[parts[0]], ring = RC_R[parts[1]], driver = RC_D[parts[2]], spin = (parts[3] === 'CCW' ? 'CCW' : (parts[3] === 'CW' ? 'CW' : null));
     if (!crest || !ring || !driver || !spin) return null;
     return { crest, ring, driver, spin };
+  }
+  function encodeLoadout(presets, fallbackBuild) {
+    const arr = presets || [null, null, null];
+    return [0, 1, 2].map(i => encodeBuild(arr[i] || fallbackBuild)).join(' / ');
+  }
+  function decodeLoadout(str) {
+    if (!str) return null;
+    const tokens = str.split(/[\s/,;|]+/).map(t => t.trim()).filter(Boolean);
+    if (!tokens.length || tokens.length > 3) return null;
+    const builds = tokens.map(t => decodeBuild(t));
+    if (builds.some(b => !b)) return null;
+    return builds;
   }
 
   function loadSave() {
@@ -1019,7 +1081,19 @@
 
   function avatarSVG(crest, size = 34) {
     let m = '';
-    if (crest.icon === 'shield') {
+    if (crest.id === 'viper') {
+      m = `<path d="M12 12 L24 38 L36 12 L28 20 L24 14 L20 20 Z" fill="${crest.color}" fill-opacity="0.28" stroke="${crest.accent}" stroke-width="2.3" stroke-linejoin="round"/><circle cx="19" cy="20" r="2.2" fill="${crest.accent}"/><circle cx="29" cy="20" r="2.2" fill="${crest.accent}"/><path d="M24 34 L21 41 M24 34 L27 41" stroke="${crest.accent}" stroke-width="2" stroke-linecap="round"/>`;
+    } else if (crest.id === 'frost') {
+      m = `<path d="M24 7 V41 M7 24 H41 M12 12 L36 36 M36 12 L12 36" stroke="${crest.accent}" stroke-width="2.4" stroke-linecap="round"/><polygon points="24,14 33,24 24,34 15,24" fill="${crest.color}" fill-opacity="0.35" stroke="#ecfeff" stroke-width="2"/>`;
+    } else if (crest.id === 'chrono') {
+      m = `<path d="M16 10 H32 L26 24 L32 38 H16 L22 24 Z" fill="${crest.color}" fill-opacity="0.3" stroke="${crest.accent}" stroke-width="2.3" stroke-linejoin="round"/><circle cx="24" cy="24" r="3.2" fill="${crest.accent}"/>`;
+    } else if (crest.id === 'drake') {
+      m = `<path d="M24 8 L39 18 L34 25 L24 19 L14 25 L9 18 Z" fill="${crest.color}" fill-opacity="0.34" stroke="${crest.accent}" stroke-width="2.2" stroke-linejoin="round"/><path d="M15 24 L24 41 L33 24 L24 30 Z" fill="${crest.color}" fill-opacity="0.5" stroke="#fecdd3" stroke-width="1.8"/>`;
+    } else if (crest.id === 'titan') {
+      m = `<polygon points="24,7 39,16 39,32 24,41 9,32 9,16" fill="${crest.color}" fill-opacity="0.28" stroke="${crest.accent}" stroke-width="2.5"/><path d="M16 20 H32 M24 14 V34 M17 30 Q24 36 31 30" fill="none" stroke="#f1f5f9" stroke-width="2.4" stroke-linecap="round"/>`;
+    } else if (crest.id === 'prism') {
+      m = `<polygon points="24,7 39,24 24,41 9,24" fill="${crest.color}" fill-opacity="0.28" stroke="${crest.accent}" stroke-width="2.4"/><polygon points="24,14 31,24 24,34 17,24" fill="#f5d0fe" fill-opacity="0.55" stroke="#fff" stroke-width="1.4"/>`;
+    } else if (crest.icon === 'shield') {
       m = `<path d="M24 8 L37 14 V24 C37 32 31 37 24 41 C17 37 11 32 11 24 V14 Z" fill="${crest.color}" fill-opacity="0.25" stroke="${crest.accent}" stroke-width="2.6"/><path d="M24 14 L30 22 L24 33 L18 22 Z" fill="${crest.accent}"/>`;
     } else if (crest.icon === 'flame') {
       m = `<path d="M24 7 C29 15 36 18 35 28 C34 35 29 40 24 40 C19 40 13 35 13 27 C13 20 19 16 20 12 C21 15 24 16 24 7 Z" fill="${crest.color}" fill-opacity="0.3" stroke="${crest.accent}" stroke-width="2.6"/>`;
@@ -1033,6 +1107,34 @@
       m = `<circle cx="24" cy="24" r="14" fill="${crest.color}" fill-opacity="0.22" stroke="${crest.accent}" stroke-width="2.2" stroke-dasharray="6 3"/><path d="M24 11 C31 15 31 24 24 24 C17 24 17 33 24 37 M11 24 C15 17 24 17 24 24 C24 31 33 31 37 24" fill="none" stroke="${crest.accent}" stroke-width="2.5" stroke-linecap="round"/>`;
     }
     return `<svg width="${size}" height="${size}" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">${m}</svg>`;
+  }
+
+  function arenaThumbSVG(key) {
+    const a = ARENAS[key];
+    if (!a) return '';
+    const t = a.theme;
+    const r = 13;
+    let inner = '';
+    if (a.powerCore) {
+      inner += `<circle cx="18" cy="18" r="4.5" fill="${t.accent}" fill-opacity="0.45" stroke="${t.bumpA}" stroke-width="1.2"/>`;
+    }
+    if (a.icy) {
+      inner += `<path d="M18 6 V30 M8 12 L28 24 M28 12 L8 24" stroke="rgba(186,230,253,0.45)" stroke-width="0.9"/>`;
+    }
+    a.bumpers.forEach(b => {
+      const bx = 18 + (b.x / a.radius) * r;
+      const by = 18 + (b.y / a.radius) * r;
+      inner += `<circle cx="${bx.toFixed(1)}" cy="${by.toFixed(1)}" r="2.6" fill="${t.bumpA}" stroke="${t.bumpStroke}" stroke-width="0.9"/>`;
+    });
+    let pockets = '';
+    a.pockets.forEach(pa => {
+      const x1 = 18 + Math.cos(pa - a.pocketHalf) * r;
+      const y1 = 18 + Math.sin(pa - a.pocketHalf) * r;
+      const x2 = 18 + Math.cos(pa + a.pocketHalf) * r;
+      const y2 = 18 + Math.sin(pa + a.pocketHalf) * r;
+      pockets += `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="#fb7185" stroke-width="2.4" stroke-linecap="round"/>`;
+    });
+    return `<svg class="arena-thumb" viewBox="0 0 36 36" xmlns="http://www.w3.org/2000/svg"><circle cx="18" cy="18" r="${r}" fill="${t.stops[0]}" stroke="${t.rim}" stroke-width="2.2"/><circle cx="18" cy="18" r="${r * 0.55}" fill="none" stroke="${t.ring}" stroke-width="1"/>${inner}${pockets}</svg>`;
   }
 
   // --- AUDIO ENGINE (Layered Metallic Web Audio Synth) ---
@@ -1194,6 +1296,23 @@
         this.noise(0.25, 360, 'lowpass', 1.4, 0.2);
       } else if (crestId === 'solaris') {
         [440, 554, 659, 880].forEach((f, i) => this.tone(f, f * 1.03, 0.32, 'triangle', 0.1, i * 0.05));
+      } else if (crestId === 'viper') {
+        this.noise(0.46, 2200, 'bandpass', 4.2, 0.22, 4600);
+        this.tone(310, 145, 0.32, 'sawtooth', 0.085, 0.02);
+      } else if (crestId === 'frost') {
+        [1320, 1760, 2093, 2637].forEach((f, i) => this.tone(f, f * 0.99, 0.36, 'sine', 0.085, i * 0.04));
+        this.noise(0.28, 3800, 'highpass', 2.0, 0.09);
+      } else if (crestId === 'drake') {
+        this.tone(150, 38, 0.48, 'sawtooth', 0.22);
+        this.noise(0.42, 420, 'lowpass', 1.8, 0.28, 95);
+      } else if (crestId === 'prism') {
+        [1568, 2349, 1976, 2794].forEach((f, i) => this.tone(f, f * 1.06, 0.16, 'triangle', 0.095, i * 0.038));
+      } else if (crestId === 'chrono') {
+        this.tone(740, 190, 0.5, 'sine', 0.16);
+        this.tone(370, 95, 0.55, 'triangle', 0.12, 0.04);
+      } else if (crestId === 'titan') {
+        this.tone(95, 34, 0.52, 'sine', 0.3);
+        this.noise(0.22, 240, 'lowpass', 1.2, 0.22);
       } else {
         this.tone(330, 660, 0.16, 'sawtooth', 0.1);
         this.tone(660, 1180, 0.26, 'triangle', 0.12, 0.08);
@@ -1754,16 +1873,17 @@ const QRGen = (() => {
       if (pTxt) pTxt.textContent = this.connected && this.pingMs !== null ? `${this.pingMs} ms` : '';
       if (dBtn) dBtn.style.display = this.peer ? 'inline-flex' : 'none';
       const goBtn = $('goBattleBtn');
-      if (goBtn) {
+      [goBtn, $('goBattleBtnMobile')].forEach(b => {
+        if (!b) return;
         if (this.connected) {
-          if (this.localReady) goBtn.textContent = this.remoteReady ? 'Starting Duel…' : '✓ Ready (Waiting…)';
-          else goBtn.textContent = this.remoteReady ? 'Ready (Opponent Ready!)' : 'Ready';
-          goBtn.classList.toggle('btn-primary', !this.localReady);
+          if (this.localReady) b.textContent = this.remoteReady ? 'Starting Duel…' : '✓ Ready (Waiting…)';
+          else b.textContent = this.remoteReady ? 'Ready (Opponent Ready!)' : 'Ready';
+          b.classList.toggle('btn-primary', !this.localReady);
         } else {
-          goBtn.textContent = 'Enter Arena →';
-          goBtn.classList.add('btn-primary');
+          b.textContent = 'Enter Arena →';
+          b.classList.add('btn-primary');
         }
-      }
+      });
       const rnBtn = $('resultNextBtn');
       if (rnBtn && this.connected && state.format === 'p2p' && state.phase === 'round_end') {
         const base = rnBtn.dataset.baseLabel || 'Next Round';
@@ -1998,10 +2118,12 @@ const QRGen = (() => {
         return;
       }
       if (msg.type === 'p2p_mode' && this.role === 'guest') {
-        this.p2pMode = msg.mode === 'relay' ? 'relay' : 'duel';
+        this.p2pMode = (msg.mode === 'relay' || msg.mode === 'bo3') ? msg.mode : 'duel';
         $('p2pFmtDuel').classList.toggle('active', this.p2pMode === 'duel');
+        if ($('p2pFmtBo3')) $('p2pFmtBo3').classList.toggle('active', this.p2pMode === 'bo3');
         $('p2pFmtRelay').classList.toggle('active', this.p2pMode === 'relay');
-        showToast(this.p2pMode === 'relay' ? 'Host selected P2P 3v3 Relay' : 'Host selected P2P 1v1 Duel');
+        const label = this.p2pMode === 'relay' ? '3v3 Relay' : (this.p2pMode === 'bo3' ? 'Best of 3' : '1v1 Duel');
+        showToast(`Host selected P2P ${label}`);
         return;
       }
       if (msg.type === 'start_match' && this.role === 'guest') {
@@ -2185,7 +2307,6 @@ const QRGen = (() => {
       $('triTankRect').setAttribute('fill', pLeanTop === 'Sentinel' ? 'rgba(56,189,248,0.38)' : 'rgba(56,189,248,0.12)');
       $('triTankRect').setAttribute('stroke-width', pLeanTop === 'Sentinel' ? '2.8' : '1.4');
     }
-    $('playerPowerPill').textContent = `PWR ${ps.power}`;
     if (!skipNet && P2P.connected) P2P.sendBuild();
     $('spinToggleBtn').textContent = state.playerBuild.spin === 'CW' ? '↻ CW Spin' : '↺ CCW Spin';
     $('rivalSpinPill').textContent = state.rivalBuild.spin === 'CW' ? '↻ CW Spin' : '↺ CCW Spin';
@@ -2234,6 +2355,17 @@ const QRGen = (() => {
         state.playerBuild[btn.dataset.slot] = btn.dataset.id;
         renderGarage();
       });
+
+    });
+
+    const arenaBtnMap = { arenaClassic: 'classic', arenaBumpers: 'bumpers', arenaAbyss: 'abyss', arenaFrost: 'frost', arenaTwin: 'twin', arenaQuad: 'quad' };
+    Object.entries(arenaBtnMap).forEach(([elId, key]) => {
+      const b = $(elId);
+      if (b && !b.dataset.hasThumb) {
+        b.classList.add('arena-opt');
+        b.innerHTML = `${arenaThumbSVG(key)}<span>${ARENAS[key].name}</span>`;
+        b.dataset.hasThumb = '1';
+      }
     });
 
     $('launchFlat').classList.toggle('active', state.launchStyle === 'flat');
@@ -2259,10 +2391,21 @@ const QRGen = (() => {
     const savedArr = state.save.presets || [null, null, null];
     [1,2,3].forEach(n => {
       const b = $('preset' + n);
+      const saved = savedArr[n - 1];
       b.classList.toggle('active', state.activePreset === n);
-      b.textContent = savedArr[n - 1] ? `${n}•` : `${n}`;
-      b.title = savedArr[n - 1] ? `Load Slot ${n} (${byId(CRESTS, savedArr[n - 1].crest).short})` : `Empty Slot ${n} (click Save to fill)`;
+      b.classList.toggle('filled', !!saved);
+      if (saved) {
+        const cr = byId(CRESTS, saved.crest);
+        b.innerHTML = `<span>${n}</span>${avatarSVG(cr, 24)}`;
+        b.style.borderColor = state.activePreset === n ? 'var(--cyan)' : `${cr.color}88`;
+        b.title = `Load Slot ${n}: ${cr.short} (${encodeBuild(saved)})`;
+      } else {
+        b.innerHTML = `<span>${n}</span><span style="opacity:0.45;">+</span>`;
+        b.style.borderColor = '';
+        b.title = `Empty Slot ${n} (click 💾 Save to store)`;
+      }
     });
+    if ($('loadoutCodeInput')) $('loadoutCodeInput').value = encodeLoadout(savedArr, state.playerBuild);
   }
 
   function randomArena(excludeKey = null) {
@@ -2555,9 +2698,11 @@ const QRGen = (() => {
       } else if (!m.winner && b.eliminated && m.a && m.b) {
         actionHtml = `<div class="b-actions"><button type="button" class="btn" data-watch="${stage}:${idx}">👁 Watch</button></div>`;
       }
+      const codeA = m.a ? encodeBuild(m.a) : '';
+      const codeB = m.b ? encodeBuild(m.b) : '';
       return `<div class="b-match ${isPlayerActive && !m.winner && !b.eliminated ? 'active-match' : ''}">
-        <div class="b-slot ${m.winner === 'a' ? 'win' : (m.winner === 'b' ? 'lose' : '')} ${m.youIn ? 'you' : ''}"><span>${buildShortLabel(m.a)}</span><span>${m.winner === 'a' ? 'W' : ''}</span></div>
-        <div class="b-slot ${m.winner === 'b' ? 'win' : (m.winner === 'a' ? 'lose' : '')}"><span>${buildShortLabel(m.b)}</span><span>${m.winner === 'b' ? 'W' : ''}</span></div>
+        <div class="b-slot ${m.winner === 'a' ? 'win' : (m.winner === 'b' ? 'lose' : '')} ${m.youIn ? 'you' : ''}"><span class="b-slot-info"><span>${buildShortLabel(m.a)}</span>${codeA ? `<span class="b-code">${codeA}</span>` : ''}</span><span>${m.winner === 'a' ? 'W' : ''}</span></div>
+        <div class="b-slot ${m.winner === 'b' ? 'win' : (m.winner === 'a' ? 'lose' : '')}"><span class="b-slot-info"><span>${buildShortLabel(m.b)}</span>${codeB ? `<span class="b-code">${codeB}</span>` : ''}</span><span>${m.winner === 'b' ? 'W' : ''}</span></div>
         ${actionHtml}
       </div>`;
     };
@@ -2577,6 +2722,56 @@ const QRGen = (() => {
         watchBracketMatch(st, Number(id));
       });
     });
+    const histBar = $('cupHistoryBar');
+    if (histBar) {
+      const hist = Array.isArray(state.save.history) ? state.save.history : [];
+      if (hist.length) {
+        histBar.style.display = 'flex';
+        histBar.innerHTML = `<strong style="color:var(--text);">Recent Cups:</strong>` + hist.slice(0, 4).map(h => `<span>${h.won ? '🏆' : '•'} ${h.champ} (${h.date})</span>`).join('');
+      } else {
+        histBar.style.display = 'none';
+      }
+    }
+  }
+
+  function recordCupHistory(champBuild, won) {
+    if (!state.save.history) state.save.history = [];
+    const d = new Date();
+    const dateStr = `${d.getMonth() + 1}/${d.getDate()}`;
+    state.save.history.unshift({ champ: buildShortLabel(champBuild), code: encodeBuild(champBuild), won: !!won, date: dateStr });
+    if (state.save.history.length > 5) state.save.history.length = 5;
+    writeSave(state.save);
+  }
+
+  function exportBracketReplays() {
+    if (!state.bracket) return;
+    const b = state.bracket;
+    const matches = [...b.qf.map((m, i) => ({ stage: 'qf', i, ...m })), ...b.sf.map((m, i) => ({ stage: 'sf', i, ...m })), { stage: 'fin', i: 0, ...b.fin }];
+    const payload = {
+      game: 'Battle Tops',
+      exportedAt: new Date().toISOString(),
+      complete: !!b.complete,
+      matches: matches.filter(m => m.a && m.b).map(m => ({
+        stage: m.stage,
+        index: m.i,
+        arena: m.arena || 'classic',
+        a: encodeBuild(m.a),
+        b: encodeBuild(m.b),
+        winner: m.winner || null,
+        replayFrames: m.replay ? m.replay.length : 0,
+        replay: m.replay || null
+      }))
+    };
+    const blob = new Blob([JSON.stringify(payload)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `battle-tops-cup-${Date.now()}.json`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    showToast('Tournament replays exported!');
   }
 
   function renderRelaySquadBox() {
@@ -3090,6 +3285,7 @@ const QRGen = (() => {
     let matchOver = false;
     if (state.format === 'quick' || state.format === 'ffa') matchOver = true;
     else if (state.format === 'bo3') matchOver = state.pWins >= 2 || state.rWins >= 2;
+    else if (state.format === 'p2p') matchOver = P2P.p2pMode === 'bo3' ? (state.pWins >= 2 || state.rWins >= 2) : (P2P.p2pMode === 'duel' ? true : (state.pIdx >= 3 || state.rIdx >= 3));
     else if (state.format === 'survival') matchOver = winner === 'rival';
     else if (state.format === 'cup') matchOver = winner === 'rival' || (winner === 'player' && state.cupStage >= 3);
     else if (state.format === 'relay') {
@@ -3178,6 +3374,7 @@ const QRGen = (() => {
         b.fin.arena = state.arenaKey;
         if (savedReplay) b.fin.replay = savedReplay;
         b.complete = true;
+        recordCupHistory(b.fin.winner === 'a' ? b.fin.a : b.fin.b, winner === 'player');
       }
     }
     if (state.spectateMatch) {
@@ -3411,9 +3608,17 @@ const QRGen = (() => {
         }
       }
 
-      if (arena.powerCore && distC < 44) {
-        a.skill = Math.min(100, a.skill + 14 * dt);
-        a.strikeCd = Math.max(0, a.strikeCd - dt * 0.75);
+      if (arena.powerCore) {
+        const corePulse = Math.sin((performance.now() * 0.001) * (Math.PI * 2 / 3.2));
+        if (corePulse > 0.55 && distC > 18 && distC < arena.radius * 0.92) {
+          const pull = (corePulse - 0.55) * 95 * dt;
+          a.vx += (-a.x / (distC || 1)) * pull;
+          a.vy += (-a.y / (distC || 1)) * pull;
+        }
+        if (distC < 44) {
+          a.skill = Math.min(100, a.skill + 14 * dt);
+          a.strikeCd = Math.max(0, a.strikeCd - dt * 0.75);
+        }
       }
 
       const baseDrag = arena.drag || 0.985;
@@ -3508,8 +3713,9 @@ const QRGen = (() => {
           a.x = b.x + bnx * (a.radius + b.r); a.y = b.y + bny * (a.radius + b.r);
           const dot = a.vx * bnx + a.vy * bny;
           if (dot < 0) {
-            a.vx -= 2.1 * dot * bnx; a.vy -= 2.1 * dot * bny;
-            spawnBurst(b.x + bnx * b.r, b.y + bny * b.r, '#38bdf8', 7, 150);
+            const bBounce = arena.bumperBounce || 2.1;
+            a.vx -= bBounce * dot * bnx; a.vy -= bBounce * dot * bny;
+            spawnBurst(b.x + bnx * b.r, b.y + bny * b.r, arena.theme ? arena.theme.bumpA : '#38bdf8', 7, 150);
             SFX.bumper(); state.shake = Math.max(state.shake, 3);
           }
         }
@@ -3528,9 +3734,10 @@ const QRGen = (() => {
         a.x = -wnX * (arena.radius - a.radius); a.y = -wnY * (arena.radius - a.radius);
         const dot = a.vx * wnX + a.vy * wnY;
         if (dot < 0) {
-          a.vx -= 1.62 * dot * wnX; a.vy -= 1.62 * dot * wnY;
+          const wBounce = arena.wallBounce || 1.62;
+          a.vx -= wBounce * dot * wnX; a.vy -= wBounce * dot * wnY;
           a.rpm = Math.max(0, a.rpm - 1.2);
-          spawnBurst(a.x - wnX * a.radius, a.y - wnY * a.radius, '#cbd5e1', 5, 110);
+          spawnBurst(a.x - wnX * a.radius, a.y - wnY * a.radius, arena.icy ? '#a5f3fc' : '#cbd5e1', 5, 110);
         }
       }
 
@@ -3716,6 +3923,13 @@ const QRGen = (() => {
               if (a.stats.spin !== b.stats.spin) {
                 const avg = (a.rpm + b.rpm) * 0.5;
                 a.rpm += (avg - a.rpm) * 0.25; b.rpm += (avg - b.rpm) * 0.25;
+                const nowMs = performance.now();
+                if (!state._lastSpinSync || nowMs - state._lastSpinSync > 950) {
+                  state._lastSpinSync = nowMs;
+                  const sx = (a.x + b.x) * 0.5, sy = (a.y + b.y) * 0.5;
+                  spawnRing(sx, sy, '#e0f2fe', 48);
+                  spawnFloater(sx, sy - 30, 'SPIN SYNC', '#bae6fd', 11);
+                }
               }
               // STM shields spin loss; lunging into a high DEF+WGT wall causes recoil RPM loss & pushback
               const stmShieldA = Math.max(0.55, 1.35 - a.stats.stm / 145);
@@ -3799,7 +4013,7 @@ const QRGen = (() => {
     const r2 = state.fighters.find(f => f.key === 'r2');
     if (!p || !r) return;
 
-    const needed = state.format === 'relay' ? 3 : ((state.format === 'quick' || state.format === 'survival' || state.format === 'ffa' || state.format === 'cup') ? 1 : 2);
+    const needed = (state.format === 'relay' || (state.format === 'p2p' && P2P.p2pMode === 'relay')) ? 3 : ((state.format === 'quick' || state.format === 'survival' || state.format === 'ffa' || state.format === 'cup' || (state.format === 'p2p' && P2P.p2pMode === 'duel')) ? 1 : 2);
 
     $('hudPName').textContent = `${p.stats.crest.character} · ${p.stats.crest.short}`;
     $('hudPName').style.color = p.stats.crest.color;
@@ -3871,23 +4085,29 @@ const QRGen = (() => {
     }
     aCtx.translate(w / 2, h / 2); aCtx.scale(scale, scale);
 
+    const theme = arena.theme || { stops: ['#1e2c4a', '#111b30', '#0a1222', '#04070f'], ring: 'rgba(56,189,248,0.26)', rim: '#334155', bumpA: '#38bdf8', bumpB: '#1e3a5f', bumpStroke: '#e0f2fe', accent: '#38bdf8' };
     const bowlGrad = aCtx.createRadialGradient(0, 0, 12, 0, 0, arena.radius);
-    if (arena.icy) { bowlGrad.addColorStop(0, '#2a4d69'); bowlGrad.addColorStop(0.55, '#16324f'); bowlGrad.addColorStop(0.92, '#0d1f33'); bowlGrad.addColorStop(1, '#06111e'); }
-    else { bowlGrad.addColorStop(0, '#1e2c4a'); bowlGrad.addColorStop(0.55, '#111b30'); bowlGrad.addColorStop(0.92, '#0a1222'); bowlGrad.addColorStop(1, '#04070f'); }
+    bowlGrad.addColorStop(0, theme.stops[0]); bowlGrad.addColorStop(0.55, theme.stops[1]); bowlGrad.addColorStop(0.92, theme.stops[2]); bowlGrad.addColorStop(1, theme.stops[3]);
     aCtx.beginPath(); aCtx.arc(0, 0, arena.radius, 0, Math.PI * 2); aCtx.fillStyle = bowlGrad; aCtx.fill();
 
     if (arena.powerCore) {
-      const now = performance.now() * 0.002;
-      const pulse = 0.22 + Math.sin(now * 3) * 0.11;
+      const now = performance.now() * 0.001;
+      const gWave = Math.sin(now * (Math.PI * 2 / 3.2));
+      const pulse = 0.24 + Math.max(0, gWave) * 0.2;
       aCtx.beginPath(); aCtx.arc(0, 0, 44, 0, Math.PI * 2);
-      aCtx.fillStyle = `rgba(251,191,36,${pulse})`; aCtx.fill();
-      aCtx.save(); aCtx.rotate(now);
+      aCtx.fillStyle = `rgba(244,63,94,${pulse * 0.7})`; aCtx.fill();
+      if (gWave > 0.55) {
+        const pullR = 44 + (1 - (gWave - 0.55) / 0.45) * 140;
+        aCtx.beginPath(); aCtx.arc(0, 0, pullR, 0, Math.PI * 2);
+        aCtx.strokeStyle = `rgba(251,191,36,${(gWave - 0.55) * 0.75})`; aCtx.lineWidth = 2; aCtx.stroke();
+      }
+      aCtx.save(); aCtx.rotate(now * 2);
       aCtx.beginPath(); aCtx.arc(0, 0, 44, 0, Math.PI * 2);
       aCtx.strokeStyle = '#fbbf24'; aCtx.lineWidth = 2.5; aCtx.setLineDash([12, 8]); aCtx.stroke();
       aCtx.restore();
     }
     if (arena.icy) {
-      aCtx.save(); aCtx.strokeStyle = 'rgba(186,230,253,0.14)'; aCtx.lineWidth = 1.5;
+      aCtx.save(); aCtx.strokeStyle = 'rgba(186,230,253,0.16)'; aCtx.lineWidth = 1.5;
       for (let i = 0; i < 6; i++) {
         const ia = (i * Math.PI) / 3;
         aCtx.beginPath(); aCtx.moveTo(0, 0); aCtx.lineTo(Math.cos(ia) * arena.radius, Math.sin(ia) * arena.radius); aCtx.stroke();
@@ -3897,12 +4117,12 @@ const QRGen = (() => {
 
     [0.25, 0.52, 0.78].forEach((f, i) => {
       aCtx.beginPath(); aCtx.arc(0, 0, arena.radius * f, 0, Math.PI * 2);
-      aCtx.strokeStyle = i === 0 ? 'rgba(56,189,248,0.26)' : 'rgba(148,163,184,0.12)';
+      aCtx.strokeStyle = i === 0 ? theme.ring : 'rgba(148,163,184,0.12)';
       aCtx.lineWidth = i === 0 ? 2 : 1.5; aCtx.stroke();
     });
 
     aCtx.beginPath(); aCtx.arc(0, 0, arena.radius + 2, 0, Math.PI * 2);
-    aCtx.strokeStyle = '#334155'; aCtx.lineWidth = 9; aCtx.stroke();
+    aCtx.strokeStyle = theme.rim; aCtx.lineWidth = 9; aCtx.stroke();
 
     const pOpenVisual = (state.phase === 'fighting' || state.phase === 'replay') && state.timer <= 25;
     arena.pockets.forEach(pa => {
@@ -3918,8 +4138,8 @@ const QRGen = (() => {
     arena.bumpers.forEach(b => {
       aCtx.beginPath(); aCtx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
       const bg = aCtx.createRadialGradient(b.x, b.y, 4, b.x, b.y, b.r);
-      bg.addColorStop(0, '#38bdf8'); bg.addColorStop(1, '#1e3a5f');
-      aCtx.fillStyle = bg; aCtx.fill(); aCtx.lineWidth = 3; aCtx.strokeStyle = '#e0f2fe'; aCtx.stroke();
+      bg.addColorStop(0, theme.bumpA); bg.addColorStop(1, theme.bumpB);
+      aCtx.fillStyle = bg; aCtx.fill(); aCtx.lineWidth = 3; aCtx.strokeStyle = theme.bumpStroke; aCtx.stroke();
     });
 
     // Magma & Cryo hazard zones
@@ -4456,6 +4676,21 @@ const QRGen = (() => {
   });
   $('navGarage').addEventListener('click', () => switchView('garage'));
   $('navBattle').addEventListener('click', () => switchView('battle'));
+  if ($('goBattleBtnMobile')) $('goBattleBtnMobile').addEventListener('click', () => $('goBattleBtn').click());
+  if ($('garageMobileTabs')) {
+    const tabMap = { build: '.garage-card-build', parts: '.garage-card-parts', match: '.garage-card-match' };
+    $('garageMobileTabs').querySelectorAll('[data-gtab]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const key = btn.dataset.gtab;
+        $('garageMobileTabs').querySelectorAll('[data-gtab]').forEach(b => b.classList.toggle('active', b === btn));
+        Object.entries(tabMap).forEach(([k, sel]) => {
+          const card = document.querySelector(sel);
+          if (card) card.classList.toggle('g-mob-active', k === key);
+        });
+        resizeAll();
+      });
+    });
+  }
   $('goBattleBtn').addEventListener('click', () => {
     SFX.unlock();
     if (P2P.connected) {
@@ -4474,7 +4709,7 @@ const QRGen = (() => {
     switchView('battle');
   });
   $('randRivalBtn').addEventListener('click', () => { SFX.unlock(); SFX.tone(420, 620, 0.08, 'triangle', 0.08); state.rivalBuild = randomBuild(); renderGarage(); });
-  $('randPlayerBtn').addEventListener('click', () => { SFX.unlock(); SFX.tone(480, 740, 0.08, 'triangle', 0.09); state.playerBuild = randomBuild(); state.activePreset = 0; renderGarage(); });
+  $('randPlayerBtn').addEventListener('click', () => { SFX.unlock(); SFX.tone(480, 740, 0.08, 'triangle', 0.09); state.playerBuild = randomBuild(); renderGarage(); });
   [1, 2, 3].forEach(n => {
     $('preset' + n).addEventListener('click', () => {
       SFX.unlock(); SFX.tone(600, 720, 0.06, 'sine', 0.07);
@@ -4521,10 +4756,31 @@ const QRGen = (() => {
     if (!b) { showToast('Invalid code (use e.g. EMB-SAW-DRT-CW)'); return; }
     state.playerBuild = b; state.activePreset = 0; renderGarage(); showToast('Loaded your build code!');
   });
+  $('rCodeCopyBtn').addEventListener('click', () => {
+    const code = encodeBuild(state.rivalBuild);
+    $('rCodeInput').value = code;
+    copyText(code, $('rCodeInput'), code, $('rCodeCopyBtn'));
+  });
   $('rCodeLoadBtn').addEventListener('click', () => {
     const b = decodeBuild($('rCodeInput').value);
     if (!b) { showToast('Invalid rival code (e.g. AEG-BAS-NDL-CCW)'); return; }
     state.rivalBuild = b; renderGarage(); showToast('Loaded rival build code!');
+  });
+  $('loadoutCopyBtn').addEventListener('click', () => {
+    const code = encodeLoadout(state.save.presets, state.playerBuild);
+    $('loadoutCodeInput').value = code;
+    copyText(code, $('loadoutCodeInput'), 'Loadout code', $('loadoutCopyBtn'));
+  });
+  $('loadoutLoadBtn').addEventListener('click', () => {
+    const builds = decodeLoadout($('loadoutCodeInput').value);
+    if (!builds) { showToast('Use 1–3 codes separated by / (e.g. EMB-SAW-DRT-CW / AEG-BAS-NDL-CCW)'); return; }
+    if (!state.save.presets) state.save.presets = [null, null, null];
+    builds.forEach((b, i) => { state.save.presets[i] = { ...b }; });
+    writeSave(state.save);
+    state.activePreset = 1;
+    state.playerBuild = { ...builds[0] };
+    renderGarage();
+    showToast(`Loaded ${builds.length} slot${builds.length > 1 ? 's' : ''} into Loadout!`);
   });
   $('launchAimSlider').addEventListener('input', e => {
     state.launchAim = Number(e.target.value) || 0;
@@ -4607,6 +4863,7 @@ const QRGen = (() => {
   $('resultBracketBtn').addEventListener('click', () => { $('resultOverlay').classList.remove('active'); openBracketModal(); });
   $('bracketGarageBtn').addEventListener('click', () => { $('bracketModal').classList.remove('active'); switchView('garage'); });
   $('bracketNewCupBtn').addEventListener('click', () => { $('bracketModal').classList.remove('active'); startNewMatch(); });
+  if ($('bracketExportBtn')) $('bracketExportBtn').addEventListener('click', exportBracketReplays);
   // Bracket modal intentionally cannot be dismissed without playing/watching, starting a new tournament, or returning to Garage.
   $('resultEditBtn').addEventListener('click', () => {
     if (state.format === 'p2p' && P2P.connected) {
@@ -4673,16 +4930,16 @@ const QRGen = (() => {
   window.addEventListener('pointerdown', () => SFX.unlock(), { passive: true });
   window.addEventListener('keydown', () => SFX.unlock(), { passive: true });
   // --- P2P MODAL EVENTS ---
-  $('p2pFmtDuel').addEventListener('click', () => {
-    P2P.p2pMode = 'duel';
-    $('p2pFmtDuel').classList.add('active'); $('p2pFmtRelay').classList.remove('active');
-    if (P2P.connected) P2P.send({ type: 'p2p_mode', mode: 'duel' });
-  });
-  $('p2pFmtRelay').addEventListener('click', () => {
-    P2P.p2pMode = 'relay';
-    $('p2pFmtRelay').classList.add('active'); $('p2pFmtDuel').classList.remove('active');
-    if (P2P.connected) P2P.send({ type: 'p2p_mode', mode: 'relay' });
-  });
+  const setP2pFmt = (mode) => {
+    P2P.p2pMode = mode;
+    $('p2pFmtDuel').classList.toggle('active', mode === 'duel');
+    if ($('p2pFmtBo3')) $('p2pFmtBo3').classList.toggle('active', mode === 'bo3');
+    $('p2pFmtRelay').classList.toggle('active', mode === 'relay');
+    if (P2P.connected) P2P.send({ type: 'p2p_mode', mode });
+  };
+  $('p2pFmtDuel').addEventListener('click', () => setP2pFmt('duel'));
+  if ($('p2pFmtBo3')) $('p2pFmtBo3').addEventListener('click', () => setP2pFmt('bo3'));
+  $('p2pFmtRelay').addEventListener('click', () => setP2pFmt('relay'));
   $('p2pOpenBtn').addEventListener('click', () => {
     SFX.unlock(); P2P.updateUI(); $('p2pModal').classList.add('active');
     if (!P2P.connected && $('p2pTabHost').classList.contains('active') && !P2P.peer) P2P.hostRoom();
