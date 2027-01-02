@@ -236,6 +236,10 @@
   .hud-top {
     width: 100%; max-width: 820px; display: grid; grid-template-columns: 1fr auto 1fr; gap: 8px; align-items: center;
   }
+  .hud-top.is-ffa .rival2-bar.show { order: 1; width: auto; max-width: none; display: flex; flex-direction: column; align-items: stretch; gap: 4px; padding: 7px 9px; }
+  .hud-top.is-ffa .center-clock { order: 2; }
+  .hud-top.is-ffa .fighter-hud.rival { order: 3; }
+  .hud-top.is-ffa .fighter-hud.player { order: 4; grid-column: 1 / -1; border-color: rgba(56,189,248,0.55); box-shadow: 0 0 10px rgba(56,189,248,0.15); }
   .fighter-hud {
     background: rgba(14, 22, 41, 0.92); border: 1px solid var(--border); border-radius: 12px;
     padding: 7px 9px; display: flex; flex-direction: column; gap: 4px;
@@ -687,22 +691,21 @@
               <span id="hudRRpmTxt" class="hud-meter-val">100%</span>
             </div>
           </div>
-        </div>
-
-        <div id="rival2Bar" class="rival2-bar fighter-hud">
-          <div class="fighter-head">
-            <span id="hudR2Name" style="color:var(--violet);">Bram · Rook</span>
-            <div style="display:flex;align-items:center;gap:5px;"><span id="hudR2Spin" class="hud-spin-pill">CW</span><span id="hudR2Out" style="font-size:9px;font-weight:800;color:#64748b;"></span></div>
-          </div>
-          <div class="hud-meter-row">
-            <span class="hud-meter-lbl">HP</span>
-            <div class="meter" style="height:7px;"><div id="hudR2Hp" class="meter-fill" style="background:linear-gradient(90deg,#e11d48,#fb7185);width:100%;"></div></div>
-            <span id="hudR2HpTxt" class="hud-meter-val">150</span>
-          </div>
-          <div class="hud-meter-row">
-            <span class="hud-meter-lbl">RPM</span>
-            <div class="meter" style="height:6px;"><div id="hudR2Rpm" class="meter-fill" style="background:linear-gradient(90deg,#ea580c,#fb923c);width:100%;"></div></div>
-            <span id="hudR2RpmTxt" class="hud-meter-val">100%</span>
+          <div id="rival2Bar" class="rival2-bar fighter-hud">
+            <div class="fighter-head">
+              <span id="hudR2Name" style="color:var(--violet);">Bram · Rook</span>
+              <div style="display:flex;align-items:center;gap:5px;"><span id="hudR2Spin" class="hud-spin-pill">CW</span><span id="hudR2Out" style="font-size:9px;font-weight:800;color:#64748b;"></span></div>
+            </div>
+            <div class="hud-meter-row">
+              <span class="hud-meter-lbl">HP</span>
+              <div class="meter" style="height:7px;"><div id="hudR2Hp" class="meter-fill" style="background:linear-gradient(90deg,#e11d48,#fb7185);width:100%;"></div></div>
+              <span id="hudR2HpTxt" class="hud-meter-val">150</span>
+            </div>
+            <div class="hud-meter-row">
+              <span class="hud-meter-lbl">RPM</span>
+              <div class="meter" style="height:6px;"><div id="hudR2Rpm" class="meter-fill" style="background:linear-gradient(90deg,#ea580c,#fb923c);width:100%;"></div></div>
+              <span id="hudR2RpmTxt" class="hud-meter-val">100%</span>
+            </div>
           </div>
         </div>
 
@@ -907,7 +910,7 @@
     { id: 'solaris', name: 'Solaris Crane', short: 'Solaris', character: 'Yuki', type: 'Tempest', color: '#fb923c', accent: '#ffedd5', skillName: 'Solar Mirage', skillDesc: 'Spawns decoy top that bursts on exit', mods: { atk: 74, def: 68, stm: 86, wgt: 64 }, icon: 'sun', strikeCd: 2.3 },
     { id: 'viper', name: 'Venom Hydra', short: 'Venom', character: 'Nyx', type: 'Striker', color: '#4ade80', accent: '#dcfce7', skillName: 'Corrosive Fang', skillDesc: 'Poisons rival for DoT HP & RPM drain', mods: { atk: 88, def: 60, stm: 76, wgt: 68 }, icon: 'flame', strikeCd: 2.05 },
     { id: 'frost', name: 'Glacier Fang', short: 'Glacier', character: 'Cryo', type: 'Sentinel', color: '#67e8f9', accent: '#ecfeff', skillName: 'Cryo Field', skillDesc: 'Freezes a wide zone that chills & slows', mods: { atk: 62, def: 82, stm: 72, wgt: 76 }, icon: 'shield', strikeCd: 2.75 },
-    { id: 'chrono', name: 'Chrono Moth', short: 'Chrono', character: 'Kai', type: 'Tempest', color: '#c084fc', accent: '#f3e8ff', skillName: 'Time Warp', skillDesc: 'Restores +20% RPM & slows rival', mods: { atk: 68, def: 72, stm: 88, wgt: 64 }, icon: 'spiral', strikeCd: 2.35 },
+    { id: 'chrono', name: 'Chrono Moth', short: 'Chrono', character: 'Kai', type: 'Tempest', color: '#c084fc', accent: '#f3e8ff', skillName: 'Time Warp', skillDesc: 'Freezes rival, then ramps back to speed', mods: { atk: 68, def: 72, stm: 88, wgt: 64 }, icon: 'spiral', strikeCd: 2.35 },
     { id: 'drake', name: 'Crimson Drake', short: 'Drake', character: 'Zane', type: 'Striker', color: '#ef4444', accent: '#fee2e2', skillName: 'Meteor Dive', skillDesc: 'Comet slam that erupts on impact', mods: { atk: 94, def: 58, stm: 64, wgt: 76 }, icon: 'bolt', strikeCd: 1.95 },
     { id: 'titan', name: 'Iron Titan', short: 'Titan', character: 'Gorn', type: 'Sentinel', color: '#94a3b8', accent: '#f1f5f9', skillName: 'Iron Meteor', skillDesc: 'Anchors & blasts shockwave knockback', mods: { atk: 68, def: 80, stm: 56, wgt: 88 }, icon: 'rook', strikeCd: 2.9 },
     { id: 'prism', name: 'Prism Lynx', short: 'Prism', character: 'Lyra', type: 'Tempest', color: '#f472b6', accent: '#fce7f3', skillName: 'Ricochet Beam', skillDesc: 'Fires 4 shards that bounce off walls', mods: { atk: 76, def: 64, stm: 84, wgt: 68 }, icon: 'sun', strikeCd: 2.2 }
@@ -1272,7 +1275,7 @@
     }
     if (shield > 0 || anchor > 0) {
       ctx.beginPath(); ctx.arc(0, 0, radius * 1.38, 0, Math.PI * 2);
-      ctx.strokeStyle = anchor > 0 ? '#a78bfa' : crest.color;
+      ctx.strokeStyle = anchor > 0 ? (crest.id === 'titan' ? '#cbd5e1' : crest.color) : crest.color;
       ctx.lineWidth = 3; ctx.shadowColor = ctx.strokeStyle; ctx.shadowBlur = 14; ctx.stroke(); ctx.shadowBlur = 0;
     }
     if (stun > 0) {
@@ -2330,7 +2333,7 @@ const QRGen = (() => {
       skill: isPlayer ? LAUNCH_STYLES[state.launchStyle].skillStart : 20,
       angle: 0,
       strikeCd: 1.0 + Math.random() * 0.8,
-      telegraphTimer: 0, dashTimer: 0, shieldTimer: 0, vortexTimer: 0, stunTimer: 0, anchorTimer: 0, plates: 0, plateTimer: 0, plateAngle: 0, magmaTimer: 0, magmaTick: 0, teslaTimer: 0, teslaTick: 0, poisonTimer: 0, poisonTick: 0, drakeSlamTimer: 0,
+      telegraphTimer: 0, dashTimer: 0, shieldTimer: 0, vortexTimer: 0, stunTimer: 0, anchorTimer: 0, plates: 0, plateTimer: 0, plateAngle: 0, magmaTimer: 0, magmaTick: 0, teslaTimer: 0, teslaTick: 0, poisonTimer: 0, poisonTick: 0, drakeSlamTimer: 0, chronoSlowTimer: 0,
       braceTimer: 0, braceCd: 0,
       out: false, koType: null, koLife: 0, koScale: 1, koAlpha: 1
     };
@@ -2414,6 +2417,7 @@ const QRGen = (() => {
     state.fighters.forEach(f => { state.trails[f.key] = []; });
 
     $('rival2Bar').classList.toggle('show', state.format === 'ffa');
+    const hudTopEl = document.querySelector('.hud-top'); if (hudTopEl) hudTopEl.classList.toggle('is-ffa', state.format === 'ffa');
     const cupNames = ['', 'QF', 'SF', 'FINAL'];
     $('roundTag').textContent = state.format === 'p2p' ? `P2P R${state.round}` : (state.format === 'relay' ? `3v3 (${3 - state.pIdx}-${3 - state.rIdx})` : (state.format === 'cup' ? cupNames[state.cupStage] : (state.format === 'survival' ? `STAGE ${state.survivalStage}` : (state.format === 'ffa' ? '1v1v1' : `RND ${state.round}`))));
     $('arenaTag').textContent = ARENAS[state.arenaKey].name;
@@ -2641,6 +2645,7 @@ const QRGen = (() => {
         teslaTimer: f.teslaTimer || 0,
         poisonTimer: f.poisonTimer || 0,
         drakeSlamTimer: f.drakeSlamTimer || 0,
+        chronoSlowTimer: f.chronoSlowTimer || 0,
         plates: f.plates || 0,
         plateTimer: f.plateTimer || 0,
         plateAngle: Math.round((f.plateAngle || 0) * 100) / 100,
@@ -2722,7 +2727,7 @@ const QRGen = (() => {
       f.braceTimer = sf.braceTimer || 0; f.telegraphTimer = sf.telegraphTimer || 0;
       f.shieldTimer = sf.shieldTimer || 0; f.vortexTimer = sf.vortexTimer || 0;
       f.anchorTimer = sf.anchorTimer || 0; f.magmaTimer = sf.magmaTimer || 0;
-      f.teslaTimer = sf.teslaTimer || 0; f.poisonTimer = sf.poisonTimer || 0; f.drakeSlamTimer = sf.drakeSlamTimer || 0; f.plates = sf.plates || 0;
+      f.teslaTimer = sf.teslaTimer || 0; f.poisonTimer = sf.poisonTimer || 0; f.drakeSlamTimer = sf.drakeSlamTimer || 0; f.chronoSlowTimer = sf.chronoSlowTimer || 0; f.plates = sf.plates || 0;
       f.plateTimer = sf.plateTimer || 0; f.plateAngle = sf.plateAngle || 0;
       f.out = sf.out; f.koType = sf.koType; f.koLife = sf.koLife;
       f.koScale = sf.koScale; f.koAlpha = sf.koAlpha;
@@ -2988,9 +2993,11 @@ const QRGen = (() => {
       spawnFloater(opp.x, opp.y - 28, 'POISONED!', '#86efac', 13.5);
     } else if (crest.id === 'chrono') {
       actor.rpm = Math.min(actor.maxRpm, actor.rpm + 20);
-      opp.vx *= 0.45; opp.vy *= 0.45; opp.stunTimer = Math.max(opp.stunTimer, 0.5);
+      opp.vx *= 0.0; opp.vy *= 0.0;
+      opp.chronoSlowTimer = 3.1;
       spawnRing(actor.x, actor.y, '#c084fc', 135);
-      spawnFloater(actor.x, actor.y - 28, 'TIME WARP!', '#e9d5ff', 13.5);
+      spawnRing(opp.x, opp.y, '#e9d5ff', 68);
+      spawnFloater(opp.x, opp.y - 28, 'TIME FROZEN!', '#e9d5ff', 13.5);
     } else if (crest.id === 'titan') {
       actor.anchorTimer = 2.6;
       const push = 420;
@@ -3003,7 +3010,7 @@ const QRGen = (() => {
       const baseA = Math.atan2(dy, dx);
       for (let i = 0; i < 4; i++) {
         const ang = baseA + (i - 1.5) * 0.48;
-        state.projectiles.push({ type: 'prism', bounces: 3, owner: actor.key, x: actor.x + Math.cos(ang) * (actor.radius + 10), y: actor.y + Math.sin(ang) * (actor.radius + 10), vx: Math.cos(ang) * 360, vy: Math.sin(ang) * 360, ang, life: 3.4, color: '#f472b6' });
+        state.projectiles.push({ type: 'prism', bounces: 2, owner: actor.key, x: actor.x + Math.cos(ang) * (actor.radius + 10), y: actor.y + Math.sin(ang) * (actor.radius + 10), vx: Math.cos(ang) * 340, vy: Math.sin(ang) * 340, ang, life: 2.3, color: '#f472b6' });
       }
       spawnRing(actor.x, actor.y, '#f472b6', 120);
       spawnFloater(actor.x, actor.y - 28, 'RICOCHET!', '#fbcfe8', 13.5);
@@ -3412,10 +3419,21 @@ const QRGen = (() => {
       const baseDrag = arena.drag || 0.985;
       const drag = a.dashTimer > 0 ? Math.max(0.992, baseDrag) : baseDrag;
       a.vx *= Math.pow(drag, dt * 60); a.vy *= Math.pow(drag, dt * 60);
-      a.x += a.vx * dt; a.y += a.vy * dt;
+      // Chrono Moth Time Warp: true freeze for 1.25s, then smooth ramp to 1.0x over 1.85s
+      let timeScale = 1.0;
+      if (a.chronoSlowTimer > 0) {
+        a.chronoSlowTimer = Math.max(0, a.chronoSlowTimer - dt);
+        if (a.chronoSlowTimer > 1.85) {
+          timeScale = 0.0;
+        } else {
+          const progress = 1 - (a.chronoSlowTimer / 1.85);
+          timeScale = progress * progress;
+        }
+      }
+      a.x += a.vx * dt * timeScale; a.y += a.vy * dt * timeScale;
 
       const spinSign = a.stats.spin === 'CW' ? 1 : -1;
-      a.angle += spinSign * (8 + a.rpm * 0.24) * dt;
+      a.angle += spinSign * (8 + a.rpm * 0.24) * dt * timeScale;
 
       if (a.shieldTimer > 0) a.shieldTimer -= dt;
       if (a.plates > 0) { a.plateTimer -= dt; a.plateAngle += dt * 4.2; if (a.plateTimer <= 0) { a.plates = 0; a.plateTimer = 0; } }
@@ -4073,6 +4091,15 @@ const QRGen = (() => {
         aCtx.stroke();
         aCtx.restore();
       }
+      // Chrono Time Warp ring
+      if (f.chronoSlowTimer > 0) {
+        const twa = Math.min(1, f.chronoSlowTimer / 0.5);
+        aCtx.save();
+        aCtx.globalAlpha = 0.85 * twa;
+        aCtx.beginPath(); aCtx.arc(f.x, f.y, f.radius + 8, 0, Math.PI * 2);
+        aCtx.strokeStyle = '#c084fc'; aCtx.lineWidth = 2.6; aCtx.setLineDash([4, 4]); aCtx.stroke(); aCtx.setLineDash([]);
+        aCtx.restore();
+      }
       // Poisoned toxic aura ring
       if (f.poisonTimer > 0) {
         aCtx.save();
@@ -4080,8 +4107,12 @@ const QRGen = (() => {
         aCtx.strokeStyle = 'rgba(74,222,128,0.8)'; aCtx.lineWidth = 2.5; aCtx.setLineDash([5, 5]); aCtx.stroke(); aCtx.setLineDash([]);
         aCtx.restore();
       }
-      // Aegis orbiting hard-light shield plates
+      // Aegis orbiting hard-light shield plates + glowing blue shield ring
       if (f.plates > 0) {
+        aCtx.save();
+        aCtx.beginPath(); aCtx.arc(f.x, f.y, f.radius * 1.38, 0, Math.PI * 2);
+        aCtx.strokeStyle = '#38bdf8'; aCtx.lineWidth = 3; aCtx.shadowColor = '#38bdf8'; aCtx.shadowBlur = 14; aCtx.stroke();
+        aCtx.restore();
         for (let pi = 0; pi < f.plates; pi++) {
           const pa = f.plateAngle + (pi * Math.PI * 2) / 3;
           const px = f.x + Math.cos(pa) * (f.radius + 15);
@@ -4225,7 +4256,7 @@ const QRGen = (() => {
       SP.hazards.push({ type: 'frost', x: d.x, y: d.y, r: 58, life: 3.8, maxLife: 3.8 });
       spRing(d.x, d.y, '#67e8f9', 64); spFloat(d.x, d.y - 28, 'CRYO FIELD!', '#a5f3fc');
     } else if (c.id === 'chrono') {
-      d.stunTimer = 0.9; spRing(a.x, a.y, '#c084fc', 96); spRing(a.x, a.y, '#c084fc', 54); spFloat(a.x, a.y - 28, 'TIME WARP!', '#e9d5ff');
+      d.chronoSlowTimer = 3.1; spRing(a.x, a.y, '#c084fc', 96); spRing(d.x, d.y, '#e9d5ff', 54); spFloat(d.x, d.y - 28, 'TIME FROZEN!', '#e9d5ff');
     } else if (c.id === 'drake') {
       a.vx = 360; a.drakeSlamTimer = 0.9; spFloat(a.x, a.y - 28, 'METEOR DIVE!', '#fca5a5');
     } else if (c.id === 'titan') {
@@ -4234,7 +4265,7 @@ const QRGen = (() => {
     } else if (c.id === 'prism') {
       for (let i = 0; i < 4; i++) {
         const ang = (i - 1.5) * 0.48;
-        SP.projectiles.push({ type: 'prism', bounces: 3, x: a.x + Math.cos(ang) * 24, y: a.y + Math.sin(ang) * 24, vx: Math.cos(ang) * 235, vy: Math.sin(ang) * 235, ang, life: 3.0, color: '#f472b6' });
+        SP.projectiles.push({ type: 'prism', bounces: 2, x: a.x + Math.cos(ang) * 24, y: a.y + Math.sin(ang) * 24, vx: Math.cos(ang) * 225, vy: Math.sin(ang) * 225, ang, life: 2.1, color: '#f472b6' });
       }
       spFloat(a.x, a.y - 28, 'RICOCHET!', '#fbcfe8');
     }
@@ -4250,7 +4281,17 @@ const QRGen = (() => {
     if (!SP.fired && SP.timer >= 0.55) spFire();
     if (SP.fired && SP.timer >= 3.8) spFire();
 
-    a.angle += dt * 16; d.angle += dt * (d.stunTimer > 0 ? 3 : 14);
+    let dScale = 1.0;
+    if (d.chronoSlowTimer > 0) {
+      d.chronoSlowTimer = Math.max(0, d.chronoSlowTimer - dt);
+      if (d.chronoSlowTimer > 1.85) {
+        dScale = 0.0;
+      } else {
+        const pr = 1 - (d.chronoSlowTimer / 1.85);
+        dScale = pr * pr;
+      }
+    }
+    a.angle += dt * 16; d.angle += dt * (d.stunTimer > 0 ? 3 : 14 * dScale);
     if (d.stunTimer > 0) d.stunTimer -= dt;
     if (a.plates > 0) { a.plateTimer -= dt; a.plateAngle += dt * 4.2; if (a.plateTimer <= 0) a.plates = 0; }
     if (a.magmaTimer > 0) {
@@ -4357,6 +4398,8 @@ const QRGen = (() => {
     }
     drawTop(ctx, a.x, a.y, a.r, a.angle, a.build, { rpmRatio: 1, glow: true });
     if (a.plates > 0) {
+      ctx.save(); ctx.beginPath(); ctx.arc(a.x, a.y, a.r * 1.38, 0, Math.PI * 2);
+      ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2.5; ctx.shadowColor = '#38bdf8'; ctx.shadowBlur = 12; ctx.stroke(); ctx.restore();
       for (let pi = 0; pi < a.plates; pi++) {
         const pa = a.plateAngle + (pi * Math.PI * 2) / 3;
         ctx.save(); ctx.translate(a.x + Math.cos(pa) * (a.r + 12), a.y + Math.sin(pa) * (a.r + 12)); ctx.rotate(pa + Math.PI / 2);
@@ -4649,11 +4692,13 @@ const QRGen = (() => {
   $('p2pTabHost').addEventListener('click', () => {
     $('p2pTabHost').classList.add('active'); $('p2pTabJoin').classList.remove('active');
     $('p2pHostPane').style.display = 'flex'; $('p2pJoinPane').style.display = 'none';
+    if ($('p2pFormatToggle')) $('p2pFormatToggle').style.display = 'grid';
     if (!P2P.connected && !P2P.peer) P2P.hostRoom();
   });
   $('p2pTabJoin').addEventListener('click', () => {
     $('p2pTabJoin').classList.add('active'); $('p2pTabHost').classList.remove('active');
     $('p2pJoinPane').style.display = 'flex'; $('p2pHostPane').style.display = 'none';
+    if ($('p2pFormatToggle')) $('p2pFormatToggle').style.display = 'none';
     $('p2pJoinInput').focus();
   });
   $('p2pNewRoomBtn').addEventListener('click', () => { SFX.unlock(); P2P.hostRoom(); });
