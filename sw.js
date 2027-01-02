@@ -1,5 +1,5 @@
 // Other games share this address and its caches, so only ever delete the ones that start with PREFIX.
-const PREFIX = 'battle-tops-', CACHE = PREFIX + 'v49';
+const PREFIX = 'battle-tops-', CACHE = PREFIX + 'v50';
 const ASSETS = [
   './',
   './index.html',

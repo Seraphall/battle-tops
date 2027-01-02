@@ -3079,6 +3079,30 @@ const QRGen = (() => {
       SFX.clash(msg.intensity, msg.crit);
       return;
     }
+    if (msg.kind === 'floater') {
+      spawnFloater(msg.x, msg.y, msg.text, msg.color, msg.size || 12.5);
+      return;
+    }
+    if (msg.kind === 'ring') {
+      spawnRing(msg.x, msg.y, msg.color, msg.maxR);
+      return;
+    }
+    if (msg.kind === 'burst') {
+      spawnBurst(msg.x, msg.y, msg.color, msg.count, msg.speed);
+      return;
+    }
+    if (msg.kind === 'pockets') {
+      state.pocketsAnnounced = true;
+      state.shake = Math.max(state.shake, 5.5);
+      SFX.pocketAlert();
+      spawnFloater(0, -18, '⚠ POCKETS OPEN!', '#fb7185', 16);
+      recordFx({ kind: 'pockets' });
+      return;
+    }
+    if (msg.kind === 'tone') {
+      SFX.tone(msg.f1, msg.f2, msg.dur, msg.type || 'triangle', msg.vol || 0.14);
+      return;
+    }
     const actor = state.fighters.find(x => x.key === msg.key);
     if (!actor) return;
     const crest = actor.stats.crest;
@@ -3226,16 +3250,22 @@ const QRGen = (() => {
         const finalAng = baseAng + aimRad;
         f.vx = Math.cos(finalAng) * speed;
         f.vy = Math.sin(finalAng) * speed;
+        state.recFx = [];
         if (isPerfect) {
           f.skill = Math.min(100, f.skill + ls.perfSkill);
           f.strikeCd = 0;
           spawnBurst(f.x, f.y, '#fbbf24', 20, 230);
           spawnRing(f.x, f.y, '#fbbf24', 82);
           spawnFloater(f.x, f.y - 26, 'PERFECT!', '#fbbf24', 15);
+          state.recFx.push({ kind: 'burst', x: Math.round(f.x), y: Math.round(f.y), color: '#fbbf24', count: 20, speed: 230 });
+          state.recFx.push({ kind: 'ring', x: Math.round(f.x), y: Math.round(f.y), color: '#fbbf24', maxR: 82 });
+          state.recFx.push({ kind: 'floater', x: Math.round(f.x), y: Math.round(f.y - 26), text: 'PERFECT!', color: '#fbbf24', size: 15 });
         } else if (isGood) {
           spawnFloater(f.x, f.y - 26, 'GOOD!', '#38bdf8', 13);
+          state.recFx.push({ kind: 'floater', x: Math.round(f.x), y: Math.round(f.y - 26), text: 'GOOD!', color: '#38bdf8', size: 13 });
         } else {
           spawnFloater(f.x, f.y - 26, 'WEAK', '#94a3b8', 12);
+          state.recFx.push({ kind: 'floater', x: Math.round(f.x), y: Math.round(f.y - 26), text: 'WEAK', color: '#94a3b8', size: 12 });
         }
       } else {
         const angToCenter = Math.atan2(-f.y, -f.x) + (idx % 2 === 0 ? 0.45 : -0.45);
@@ -3253,7 +3283,6 @@ const QRGen = (() => {
       state.recFrames = [];
       state.recAccum = 0;
       state.recElapsed = 0;
-      state.recFx = [];
       captureReplayFrame();
     } else {
       state.recFrames = null;
@@ -3933,6 +3962,8 @@ const QRGen = (() => {
           a.hp = Math.max(0, a.hp - 2.2);
           spawnBurst(a.x, a.y, '#4ade80', 4, 85);
           spawnFloater(a.x, a.y - 22, 'POISON -2', '#86efac', 10.5);
+          recordFx({ kind: 'burst', x: Math.round(a.x), y: Math.round(a.y), color: '#4ade80', count: 4, speed: 85 });
+          recordFx({ kind: 'floater', x: Math.round(a.x), y: Math.round(a.y - 22), text: 'POISON -2', color: '#86efac', size: 10.5 });
           if (a.hp <= 0) { eliminate(a, 'BURST'); if (state.phase !== 'fighting') return; }
         }
       }
@@ -3951,6 +3982,9 @@ const QRGen = (() => {
           spawnRing(dtgt.x, dtgt.y, '#ef4444', 120);
           spawnBurst(dtgt.x, dtgt.y, '#fb7185', 18, 260);
           spawnFloater(dtgt.x, dtgt.y - 28, 'METEOR -14!', '#fca5a5', 14);
+          recordFx({ kind: 'ring', x: Math.round(dtgt.x), y: Math.round(dtgt.y), color: '#ef4444', maxR: 120 });
+          recordFx({ kind: 'burst', x: Math.round(dtgt.x), y: Math.round(dtgt.y), color: '#fb7185', count: 18, speed: 260 });
+          recordFx({ kind: 'floater', x: Math.round(dtgt.x), y: Math.round(dtgt.y - 28), text: 'METEOR -14!', color: '#fca5a5', size: 14 });
           SFX.clash(0.95, true);
           if (dtgt.hp <= 0) { eliminate(dtgt, 'BURST'); if (state.phase !== 'fighting') return; }
         }
@@ -4085,6 +4119,8 @@ const QRGen = (() => {
           f.vy += (pr.vy / (spd || 1)) * 120;
           spawnBurst(pr.x, pr.y, pr.color, 9, 170);
           spawnFloater(f.x, f.y - 22, 'SLICE -8', '#6ee7b7', 11.5);
+          recordFx({ kind: 'burst', x: Math.round(pr.x), y: Math.round(pr.y), color: pr.color, count: 9, speed: 170 });
+          recordFx({ kind: 'floater', x: Math.round(f.x), y: Math.round(f.y - 22), text: 'SLICE -8', color: '#6ee7b7', size: 11.5 });
           SFX.clash(0.55, false);
           state.projectiles.splice(i, 1);
           if (f.hp <= 0) { eliminate(f, 'BURST'); if (state.phase !== 'fighting') return; }
@@ -4140,11 +4176,14 @@ const QRGen = (() => {
       if (burstNow) {
         spawnRing(dc.x, dc.y, '#fbbf24', 95);
         spawnBurst(dc.x, dc.y, '#fde68a', 18, 220);
+        recordFx({ kind: 'ring', x: Math.round(dc.x), y: Math.round(dc.y), color: '#fbbf24', maxR: 95 });
+        recordFx({ kind: 'burst', x: Math.round(dc.x), y: Math.round(dc.y), color: '#fde68a', count: 18, speed: 220 });
         for (const f of aliveList) {
           if (f.key === dc.owner) continue;
           if (Math.hypot(f.x - dc.x, f.y - dc.y) < 105) {
             f.hp = Math.max(0, f.hp - 8); f.stunTimer = Math.max(f.stunTimer, 0.45);
             spawnFloater(f.x, f.y - 24, 'FLASH -8', '#fde68a', 12);
+            recordFx({ kind: 'floater', x: Math.round(f.x), y: Math.round(f.y - 24), text: 'FLASH -8', color: '#fde68a', size: 12 });
             if (f.hp <= 0) { eliminate(f, 'BURST'); if (state.phase !== 'fighting') return; }
           }
         }
@@ -4191,10 +4230,10 @@ const QRGen = (() => {
               const effDefA = a.stats.def * (b.dashTimer > 0 || critB ? 0.80 : 1.0);
               let dmgB = Math.max(1.5, (a.stats.atk / Math.max(38, effDefB)) * 3.8 * intensity * (a.dashTimer > 0 ? 1.62 : 1) * (critA ? 1.35 : 1));
               let dmgA = Math.max(1.5, (b.stats.atk / Math.max(38, effDefA)) * 3.8 * intensity * (b.dashTimer > 0 ? 1.62 : 1) * (critB ? 1.35 : 1));
-              if (b.plates > 0) { b.plates--; if (b.plates <= 0) b.plateTimer = 0; dmgB = 0; dmgA *= 1.35; spawnBurst(b.x, b.y, '#7dd3fc', 12, 220); spawnFloater(b.x, b.y - 26, 'BLOCKED!', '#7dd3fc', 12.5); }
-              if (a.plates > 0) { a.plates--; if (a.plates <= 0) a.plateTimer = 0; dmgA = 0; dmgB *= 1.35; spawnBurst(a.x, a.y, '#7dd3fc', 12, 220); spawnFloater(a.x, a.y - 26, 'BLOCKED!', '#7dd3fc', 12.5); }
-              if (b.braceTimer > 0) { b.braceTimer = 0; dmgB *= 0.42; dmgA *= 1.35; b.skill = Math.min(100, b.skill + 12); a.vx *= 1.25; a.vy *= 1.25; spawnBurst(b.x, b.y, '#2dd4bf', 14, 240); spawnRing(b.x, b.y, '#2dd4bf', 56); spawnFloater(b.x, b.y - 28, 'COUNTER!', '#5eead4', 13); haptic(35); SFX.tone(620, 1080, 0.1, 'triangle', 0.14); }
-              if (a.braceTimer > 0) { a.braceTimer = 0; dmgA *= 0.42; dmgB *= 1.35; a.skill = Math.min(100, a.skill + 12); b.vx *= 1.25; b.vy *= 1.25; spawnBurst(a.x, a.y, '#2dd4bf', 14, 240); spawnRing(a.x, a.y, '#2dd4bf', 56); spawnFloater(a.x, a.y - 28, 'COUNTER!', '#5eead4', 13); haptic(35); SFX.tone(620, 1080, 0.1, 'triangle', 0.14); }
+              if (b.plates > 0) { b.plates--; if (b.plates <= 0) b.plateTimer = 0; dmgB = 0; dmgA *= 1.35; spawnBurst(b.x, b.y, '#7dd3fc', 12, 220); spawnFloater(b.x, b.y - 26, 'BLOCKED!', '#7dd3fc', 12.5); recordFx({ kind: 'burst', x: Math.round(b.x), y: Math.round(b.y), color: '#7dd3fc', count: 12, speed: 220 }); recordFx({ kind: 'floater', x: Math.round(b.x), y: Math.round(b.y - 26), text: 'BLOCKED!', color: '#7dd3fc', size: 12.5 }); }
+              if (a.plates > 0) { a.plates--; if (a.plates <= 0) a.plateTimer = 0; dmgA = 0; dmgB *= 1.35; spawnBurst(a.x, a.y, '#7dd3fc', 12, 220); spawnFloater(a.x, a.y - 26, 'BLOCKED!', '#7dd3fc', 12.5); recordFx({ kind: 'burst', x: Math.round(a.x), y: Math.round(a.y), color: '#7dd3fc', count: 12, speed: 220 }); recordFx({ kind: 'floater', x: Math.round(a.x), y: Math.round(a.y - 26), text: 'BLOCKED!', color: '#7dd3fc', size: 12.5 }); }
+              if (b.braceTimer > 0) { b.braceTimer = 0; dmgB *= 0.42; dmgA *= 1.35; b.skill = Math.min(100, b.skill + 12); a.vx *= 1.25; a.vy *= 1.25; spawnBurst(b.x, b.y, '#2dd4bf', 14, 240); spawnRing(b.x, b.y, '#2dd4bf', 56); spawnFloater(b.x, b.y - 28, 'COUNTER!', '#5eead4', 13); recordFx({ kind: 'burst', x: Math.round(b.x), y: Math.round(b.y), color: '#2dd4bf', count: 14, speed: 240 }); recordFx({ kind: 'ring', x: Math.round(b.x), y: Math.round(b.y), color: '#2dd4bf', maxR: 56 }); recordFx({ kind: 'floater', x: Math.round(b.x), y: Math.round(b.y - 28), text: 'COUNTER!', color: '#5eead4', size: 13 }); recordFx({ kind: 'tone', f1: 620, f2: 1080, dur: 0.1, type: 'triangle', vol: 0.14 }); haptic(35); SFX.tone(620, 1080, 0.1, 'triangle', 0.14); }
+              if (a.braceTimer > 0) { a.braceTimer = 0; dmgA *= 0.42; dmgB *= 1.35; a.skill = Math.min(100, a.skill + 12); b.vx *= 1.25; b.vy *= 1.25; spawnBurst(a.x, a.y, '#2dd4bf', 14, 240); spawnRing(a.x, a.y, '#2dd4bf', 56); spawnFloater(a.x, a.y - 28, 'COUNTER!', '#5eead4', 13); recordFx({ kind: 'burst', x: Math.round(a.x), y: Math.round(a.y), color: '#2dd4bf', count: 14, speed: 240 }); recordFx({ kind: 'ring', x: Math.round(a.x), y: Math.round(a.y), color: '#2dd4bf', maxR: 56 }); recordFx({ kind: 'floater', x: Math.round(a.x), y: Math.round(a.y - 28), text: 'COUNTER!', color: '#5eead4', size: 13 }); recordFx({ kind: 'tone', f1: 620, f2: 1080, dur: 0.1, type: 'triangle', vol: 0.14 }); haptic(35); SFX.tone(620, 1080, 0.1, 'triangle', 0.14); }
 
               b.hp = Math.max(0, b.hp - dmgB);
               a.hp = Math.max(0, a.hp - dmgA);
@@ -4208,6 +4247,8 @@ const QRGen = (() => {
                   const sx = (a.x + b.x) * 0.5, sy = (a.y + b.y) * 0.5;
                   spawnRing(sx, sy, '#e0f2fe', 48);
                   spawnFloater(sx, sy - 30, 'SPIN SYNC', '#bae6fd', 11);
+                  recordFx({ kind: 'ring', x: Math.round(sx), y: Math.round(sy), color: '#e0f2fe', maxR: 48 });
+                  recordFx({ kind: 'floater', x: Math.round(sx), y: Math.round(sy - 30), text: 'SPIN SYNC', color: '#bae6fd', size: 11 });
                 }
               }
               // STM shields spin loss; lunging into a high DEF+WGT wall causes recoil RPM loss & pushback
