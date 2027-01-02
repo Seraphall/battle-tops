@@ -4179,12 +4179,9 @@ const QRGen = (() => {
 
               const bDead = b.hp <= 0, aDead = a.hp <= 0;
               if (bDead && aDead) {
-                b.out = true; a.out = true;
-                spawnBurst(b.x, b.y, b.stats.crest.color, 24, 280);
-                spawnBurst(a.x, a.y, a.stats.crest.color, 24, 280);
-                const rem = state.fighters.filter(x => !x.out);
-                if (rem.length === 0) { SFX.ko(); endRound('draw', 'DRAW'); return; }
-                else if (rem.length === 1) { SFX.ko(); endRound(rem[0].isPlayer ? 'player' : 'rival', 'BURST'); return; }
+                eliminate(b, 'BURST');
+                eliminate(a, 'BURST');
+                if (state.phase !== 'fighting') return;
               } else if (bDead) {
                 eliminate(b, 'BURST'); if (state.phase !== 'fighting') return;
               } else if (aDead) {
@@ -4198,16 +4195,7 @@ const QRGen = (() => {
 
     const spinOuts = aliveList.filter(f => !f.out && f.rpm <= 0);
     if (spinOuts.length > 0) {
-      spinOuts.forEach(f => {
-        f.out = true;
-        spawnBurst(f.x, f.y, f.stats.crest.color, 24, 260);
-        spawnFloater(f.x, f.y - 12, 'SPIN-OUT!', '#fbbf24', 14);
-      });
-      SFX.ko();
-      state.shake = Math.max(state.shake, 10);
-      const rem = state.fighters.filter(x => !x.out);
-      if (rem.length === 0) { endRound('draw', 'DRAW'); return; }
-      if (rem.length === 1) { endRound(rem[0].isPlayer ? 'player' : 'rival', 'SPIN-OUT'); return; }
+      spinOuts.forEach(f => eliminate(f, 'SPIN-OUT'));
     }
     if (state.recFrames) {
       state.recElapsed += dt;
